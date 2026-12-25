@@ -1,0 +1,44 @@
+import { z } from 'zod';
+import { isValidTimeZone } from '@/lib/dates';
+
+export const updateProfileSchema = z.object({
+  displayName: z
+    .string()
+    .trim()
+    .min(1, 'Display name is required.')
+    .max(80, 'Display name must be 80 characters or fewer.'),
+  timezone: z.string().refine(isValidTimeZone, 'Enter a valid IANA time zone (e.g. Asia/Kolkata).'),
+  defaultCurrency: z.string().regex(/^[A-Z]{3}$/, 'Select a valid 3-letter ISO currency code.'),
+  locale: z.string().min(2).max(20),
+  weekStart: z.coerce.number().int().min(1).max(7),
+});
+
+export const updateAppearanceSchema = z.object({
+  theme: z.enum(['light', 'dark', 'system']),
+});
+
+export const updatePrivacySchema = z.object({
+  aiAccessFinance: z.boolean(),
+  aiAccessPlanner: z.boolean(),
+  aiAccessGrowth: z.boolean(),
+  aiAccessCareer: z.boolean(),
+  aiAccessNotes: z.boolean(),
+  aiAccessDocuments: z.boolean(),
+  aiAccessJournal: z.boolean(),
+  aiHistoryEnabled: z.boolean(),
+  analyticsConsent: z.boolean(),
+  hideJournalPreviews: z.boolean(),
+  includeJournalInSearch: z.boolean(),
+});
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Enter your current password to confirm.'),
+  confirmation: z.literal('DELETE', {
+    error: 'Type DELETE in capital letters to confirm account deletion.',
+  }),
+});
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type UpdateAppearanceInput = z.infer<typeof updateAppearanceSchema>;
+export type UpdatePrivacyInput = z.infer<typeof updatePrivacySchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

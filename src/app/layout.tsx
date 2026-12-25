@@ -1,0 +1,78 @@
+import type { Metadata, Viewport } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import { cookies } from 'next/headers';
+import { Toaster } from 'sonner';
+import { THEME_COOKIE_NAME } from '@/config/legal';
+import { ThemeProvider } from '@/components/shared/theme-provider';
+import type { ThemePref } from '@/types/database';
+import './globals.css';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-jetbrains-mono',
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: 'ORBIT — Your Personal Operating System',
+    template: '%s | ORBIT',
+  },
+  description:
+    'One intelligent workspace to organize your money, time, goals, knowledge, and personal growth.',
+  applicationName: 'ORBIT',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'ORBIT',
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8f9fc' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1d24' },
+  ],
+};
+
+function parseThemeCookie(raw: string | undefined): ThemePref {
+  if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
+  return 'system';
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const cookieStore = await cookies();
+  const initialTheme = parseThemeCookie(cookieStore.get(THEME_COOKIE_NAME)?.value);
+  const colorSchemeMeta = initialTheme === 'system' ? 'light dark' : initialTheme;
+
+  return (
+    <html
+      lang="en"
+      data-theme={initialTheme === 'system' ? undefined : initialTheme}
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <meta name="color-scheme" content={colorSchemeMeta} />
+      </head>
+      <body className="min-h-dvh bg-background font-sans text-text-primary antialiased">
+        <ThemeProvider initialTheme={initialTheme}>
+          {children}
+          <Toaster position="bottom-right" richColors closeButton />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

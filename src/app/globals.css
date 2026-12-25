@@ -1,0 +1,320 @@
+@import "tailwindcss";
+
+/*
+ * ORBIT Design Language — OKLCH semantic design tokens (docs/design/05-design-system.md).
+ * Follows Modern Web Guidance: `color-scheme: light dark` synced to `<meta name="color-scheme">`
+ * and `light-dark()` with explicit media-query / data-theme fallbacks for zero-FOUC theming.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Light raw palette */
+  --bg-light: oklch(0.985 0.002 260);
+  --surface-light: oklch(1 0 0);
+  --surface-raised-light: oklch(1 0 0);
+  --surface-sunken-light: oklch(0.962 0.003 260);
+  --border-light: oklch(0.9 0.006 260);
+  --border-strong-light: oklch(0.62 0.01 260);
+  --text-primary-light: oklch(0.21 0.01 260);
+  --text-secondary-light: oklch(0.43 0.012 260);
+  --text-tertiary-light: oklch(0.5 0.01 260);
+  --primary-light: oklch(0.5 0.19 265);
+  --primary-fg-light: oklch(0.99 0 0);
+  --primary-soft-light: oklch(0.945 0.03 265);
+  --accent-ai-light: oklch(0.5 0.2 300);
+  --accent-ai-fg-light: oklch(0.99 0 0);
+  --accent-ai-soft-light: oklch(0.945 0.032 300);
+  --success-light: oklch(0.48 0.14 152);
+  --success-fg-light: oklch(0.99 0 0);
+  --success-soft-light: oklch(0.945 0.03 152);
+  --warning-light: oklch(0.52 0.14 70);
+  --warning-fg-light: oklch(0.99 0 0);
+  --warning-soft-light: oklch(0.955 0.035 80);
+  --danger-light: oklch(0.52 0.19 25);
+  --danger-fg-light: oklch(0.99 0 0);
+  --danger-soft-light: oklch(0.95 0.03 25);
+  --info-light: oklch(0.49 0.13 230);
+  --info-fg-light: oklch(0.99 0 0);
+  --info-soft-light: oklch(0.945 0.028 230);
+
+  /* Dark raw palette */
+  --bg-dark: oklch(0.155 0.006 260);
+  --surface-dark: oklch(0.205 0.008 260);
+  --surface-raised-dark: oklch(0.245 0.01 260);
+  --surface-sunken-dark: oklch(0.13 0.005 260);
+  --border-dark: oklch(0.3 0.01 260);
+  --border-strong-dark: oklch(0.52 0.012 260);
+  --text-primary-dark: oklch(0.96 0.004 260);
+  --text-secondary-dark: oklch(0.78 0.01 260);
+  --text-tertiary-dark: oklch(0.68 0.01 260);
+  --primary-dark: oklch(0.7 0.15 265);
+  --primary-fg-dark: oklch(0.16 0.02 265);
+  --primary-soft-dark: oklch(0.28 0.06 265);
+  --accent-ai-dark: oklch(0.73 0.15 300);
+  --accent-ai-fg-dark: oklch(0.16 0.02 300);
+  --accent-ai-soft-dark: oklch(0.28 0.06 300);
+  --success-dark: oklch(0.73 0.14 152);
+  --success-fg-dark: oklch(0.16 0.02 152);
+  --success-soft-dark: oklch(0.27 0.05 152);
+  --warning-dark: oklch(0.78 0.13 75);
+  --warning-fg-dark: oklch(0.17 0.02 75);
+  --warning-soft-dark: oklch(0.28 0.05 75);
+  --danger-dark: oklch(0.72 0.16 25);
+  --danger-fg-dark: oklch(0.16 0.02 25);
+  --danger-soft-dark: oklch(0.28 0.06 25);
+  --info-dark: oklch(0.73 0.12 230);
+  --info-fg-dark: oklch(0.16 0.02 230);
+  --info-soft-dark: oklch(0.27 0.05 230);
+
+  /* Semantic tokens (light fallback -> light-dark() progressive enhancement) */
+  --background: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-raised: var(--surface-raised-light);
+  --surface-sunken: var(--surface-sunken-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-tertiary: var(--text-tertiary-light);
+  --primary: var(--primary-light);
+  --primary-foreground: var(--primary-fg-light);
+  --primary-soft: var(--primary-soft-light);
+  --accent-ai: var(--accent-ai-light);
+  --accent-ai-foreground: var(--accent-ai-fg-light);
+  --accent-ai-soft: var(--accent-ai-soft-light);
+  --success: var(--success-light);
+  --success-foreground: var(--success-fg-light);
+  --success-soft: var(--success-soft-light);
+  --warning: var(--warning-light);
+  --warning-foreground: var(--warning-fg-light);
+  --warning-soft: var(--warning-soft-light);
+  --danger: var(--danger-light);
+  --danger-foreground: var(--danger-fg-light);
+  --danger-soft: var(--danger-soft-light);
+  --info: var(--info-light);
+  --info-foreground: var(--info-fg-light);
+  --info-soft: var(--info-soft-light);
+
+  --money-income: var(--success);
+  --money-expense: var(--text-primary);
+
+  /* Chart categorical tokens */
+  --chart-1: light-dark(oklch(0.52 0.18 265), oklch(0.72 0.15 265));
+  --chart-2: light-dark(oklch(0.54 0.12 185), oklch(0.73 0.12 185));
+  --chart-3: light-dark(oklch(0.62 0.15 72), oklch(0.78 0.14 75));
+  --chart-4: light-dark(oklch(0.55 0.18 10), oklch(0.72 0.15 12));
+  --chart-5: light-dark(oklch(0.54 0.18 305), oklch(0.74 0.15 305));
+  --chart-6: light-dark(oklch(0.56 0.14 132), oklch(0.75 0.13 132));
+  --chart-7: light-dark(oklch(0.56 0.13 230), oklch(0.75 0.12 230));
+  --chart-8: light-dark(oklch(0.5 0.03 255), oklch(0.7 0.03 255));
+
+  /* Elevation & motion */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-3: 0 8px 24px rgb(0 0 0 / 0.1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+
+  accent-color: var(--primary);
+}
+
+/* Sync root color-scheme to <meta name="color-scheme"> override (Modern Web Guidance) */
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Fallback for older browsers without light-dark() */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-raised: var(--surface-raised-dark);
+    --surface-sunken: var(--surface-sunken-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-tertiary: var(--text-tertiary-dark);
+    --primary: var(--primary-dark);
+    --primary-foreground: var(--primary-fg-dark);
+    --primary-soft: var(--primary-soft-dark);
+    --accent-ai: var(--accent-ai-dark);
+    --accent-ai-foreground: var(--accent-ai-fg-dark);
+    --accent-ai-soft: var(--accent-ai-soft-dark);
+    --success: var(--success-dark);
+    --success-foreground: var(--success-fg-dark);
+    --success-soft: var(--success-soft-dark);
+    --warning: var(--warning-dark);
+    --warning-foreground: var(--warning-fg-dark);
+    --warning-soft: var(--warning-soft-dark);
+    --danger: var(--danger-dark);
+    --danger-foreground: var(--danger-fg-dark);
+    --danger-soft: var(--danger-soft-dark);
+    --info: var(--info-dark);
+    --info-foreground: var(--info-fg-dark);
+    --info-soft: var(--info-soft-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --background: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-raised: light-dark(var(--surface-raised-light), var(--surface-raised-dark));
+    --surface-sunken: light-dark(var(--surface-sunken-light), var(--surface-sunken-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-tertiary: light-dark(var(--text-tertiary-light), var(--text-tertiary-dark));
+    --primary: light-dark(var(--primary-light), var(--primary-dark));
+    --primary-foreground: light-dark(var(--primary-fg-light), var(--primary-fg-dark));
+    --primary-soft: light-dark(var(--primary-soft-light), var(--primary-soft-dark));
+    --accent-ai: light-dark(var(--accent-ai-light), var(--accent-ai-dark));
+    --accent-ai-foreground: light-dark(var(--accent-ai-fg-light), var(--accent-ai-fg-dark));
+    --accent-ai-soft: light-dark(var(--accent-ai-soft-light), var(--accent-ai-soft-dark));
+    --success: light-dark(var(--success-light), var(--success-dark));
+    --success-foreground: light-dark(var(--success-fg-light), var(--success-fg-dark));
+    --success-soft: light-dark(var(--success-soft-light), var(--success-soft-dark));
+    --warning: light-dark(var(--warning-light), var(--warning-dark));
+    --warning-foreground: light-dark(var(--warning-fg-light), var(--warning-fg-dark));
+    --warning-soft: light-dark(var(--warning-soft-light), var(--warning-soft-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+    --danger-foreground: light-dark(var(--danger-fg-light), var(--danger-fg-dark));
+    --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
+    --info: light-dark(var(--info-light), var(--info-dark));
+    --info-foreground: light-dark(var(--info-fg-light), var(--info-fg-dark));
+    --info-soft: light-dark(var(--info-soft-light), var(--info-soft-dark));
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent-ai: var(--accent-ai);
+  --color-accent-ai-foreground: var(--accent-ai-foreground);
+  --color-accent-ai-soft: var(--accent-ai-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Base typography & scroll hygiene */
+html {
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Accessible high-contrast focus ring (WCAG 2.2 2.4.7 & 2.4.11) */
+:where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Canonical visually-hidden utility (Modern Web Guidance) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.625rem;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-3);
+}
+
+/* Tabular numerals for money, timers, and tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> modal scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast / Forced Colors Mode resilience */
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
