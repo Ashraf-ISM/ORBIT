@@ -9,6 +9,7 @@ import {
   listEventsInRange,
 } from '@/features/planner/server/queries';
 import { getNotesRecentSummary } from '@/features/vault/server/queries';
+import { getFinanceOverview } from '@/features/finance/server/queries';
 import {
   computeWeeklyInsights,
   normalizeDashboardLayout,
@@ -19,12 +20,13 @@ export async function getDashboardData(ctx: WorkspaceContext) {
   const today = todayLocal(tz);
   const next7End = addDaysYmd(today, 7);
 
-  const [todayPlanner, plannerCounts, upcomingEvents, growth, notes] = await Promise.all([
+  const [todayPlanner, plannerCounts, upcomingEvents, growth, notes, finance] = await Promise.all([
     getTodayPlannerData(today, tz),
     getPlannerSummaryCounts(today),
     listEventsInRange(today, next7End, tz),
     getGrowthAnalytics(today, ctx.profile.week_start),
     getNotesRecentSummary(today),
+    getFinanceOverview(today),
   ]);
 
   const activeGoals = growth.goals.filter((g) => g.goal.status === 'active');
@@ -60,5 +62,6 @@ export async function getDashboardData(ctx: WorkspaceContext) {
     recentNotes: notes.recent,
     notesUpdatedLast7Days: notes.updatedLast7Days,
     weeklyInsights,
+    finance,
   };
 }

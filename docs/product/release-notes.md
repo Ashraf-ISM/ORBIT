@@ -1,5 +1,23 @@
 # ORBIT — Release Notes
 
+## `v0.3.0-phase3` (2026-12-26 — Phase 3 Personal Finance)
+
+### Added
+- **Database Migration & pgTAP Suite (`0008_finance.sql`, `ADR-02`, `ADR-07`, `ADR-08`):**
+  - 13 RLS-enforced tables (`finance_accounts`, `finance_categories`, `import_batches`, `import_previews`, `recurring_transaction_rules`, `transactions`, `account_transfers`, `budgets`, `budget_lines`, `savings_goals`, `savings_contributions`, `loans`, `loan_payments`) with composite ownership/currency/kind FKs and `NUMERIC(19,4)` money storage (`D-003`).
+  - Applied deferred FK `user_settings.default_account_id -> finance_accounts(id, user_id)` (`ADR-02`), updated `private.handle_new_user()` to seed 14 default finance categories (including `Loan & EMI` marked `is_debt_repayment = true`), and backfilled existing profiles idempotently.
+  - Added integrity triggers (currency/category-kind immutability, `opening_balance_date` forward-move guard `F-33`, transaction/transfer date ≥ opening date, savings net floor ≥ 0, loan outstanding floor ≥ 0), automatic `public.audit_logs` triggers on `transactions`, `account_transfers`, and `loan_payments`, authoritative `SECURITY INVOKER` views/RPCs (`account_balances`, `finance_period_summary`, `finance_category_breakdown`, `finance_monthly_trend`, `budget_status`, `savings_goal_status`, `loan_status`, `record_loan_payment`, `bulk_delete_transactions`, `bulk_recategorize_transactions`, `delete_import_batch`), hourly recurring materializer `private.materialize_recurring_transactions()`, and extended `public.search_workspace()` to search transactions.
+  - Added 20-assertion pgTAP suite (`supabase/tests/0008_finance_rls.test.sql`) and shared golden calculation vectors (`tests/fixtures/finance/vectors.json`, `D-031`).
+- **Pure Decimal Finance Engine (`src/features/finance/domain/**`):** Zero-float `decimal.js` calculation mirrors (`99.31%` line coverage), RFC-4180 CSV parser/exporter (`87.39%` line coverage) supporting Indian bank dual `Withdrawal`/`Deposit` columns, pure SHA-256 duplicate fingerprinting, Indian Financial Year (`Apr 1 – Mar 31`) analytics presets, and CWE-1236 Excel formula-injection neutralization.
+- **Complete Finance Workspace (15 App Router routes + 2 API Route Handlers):**
+  - Overview (`/finance`), Accounts (`/finance/accounts`, `/finance/accounts/[id]` unified transactions + transfers ledger, credit-card outstanding display), Transactions (`/finance/transactions` with keyset pagination, filtered per-currency totals, bulk recategorize/delete, duplicate, transfers section, `/finance/transactions/[id]` with `audit_logs` timeline), Budgets (`/finance/budgets`, `/finance/budgets/[id]`, Copy to Next Month, excluded other-currency count flag), Savings Goals (`/finance/savings`, `/finance/savings/[id]`), Loans & EMIs (`/finance/loans`, `/finance/loans/[id]` with atomic principal/interest/fees + same-currency linked expense tx), Recurring Bills (`/finance/recurring` with one-click Confirm & Skip), Categories (`/finance/categories`), CSV Import (`/finance/import` via `POST /api/finance/import/preview` + `import_previews` + monthly `finance.csv_import` quota + 24h Undo), CSV Export (`GET /api/finance/transactions/export` UTF-8 BOM), and Finance Analytics (`/finance/analytics` with Indian FY & Exclude Debt Repayment toggle).
+- **Cross-Module Integration:** Live `Financial Overview` widget on `/dashboard` (`DASH-02`), live Financial Summary on `/analytics` (`ANL-01` v1), optional first finance account setup in `/onboarding` (`ONB-01` v2), transactions in `⌘K` Global Search, restored strict `src/types/database.ts` (`0001–0008`), and safer atomic `npm run db:types` script in `package.json`.
+
+### Pending Verification
+- Push Phase 3 migration `0008_finance.sql` to linked `orbit-dev` (`npx supabase db push`) and push commit to GitHub to run CI `database-rls` (pgTAP `0001–0008`) and `e2e-smoke` (`phase1-smoke`, `phase2-routes`, `phase3-finance-routes`).
+
+---
+
 ## `v0.2.0-phase2` (2026-12-26 — Phase 2 Core Workspace)
 
 ### Added

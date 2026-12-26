@@ -59,8 +59,8 @@ export const DASHBOARD_WIDGET_CATALOG: readonly DashboardWidgetMeta[] = [
   },
   {
     id: 'finance_preview',
-    title: 'Financial Overview (Phase 3)',
-    description: 'Accounts, monthly cash flow, and upcoming bills land in Phase 3.',
+    title: 'Financial Overview',
+    description: 'Live multi-currency net worth, monthly cash flow, active accounts, and upcoming bills.',
     defaultVisible: true,
   },
 ] as const;

@@ -65,6 +65,7 @@ export default async function DashboardPage() {
       <DashboardWorkspaceClient
         today={data.today}
         timezone={data.timezone}
+        defaultCurrency={ctx.profile.default_currency}
         initialLayout={data.layout}
         todayTasks={data.todayTasks}
         overdueTasks={data.overdueTasks}
@@ -73,6 +74,13 @@ export default async function DashboardPage() {
         activeGoals={data.activeGoals}
         recentNotes={data.recentNotes}
         weeklyInsights={data.weeklyInsights}
+        finance={{
+          activeAccountsCount: data.finance.activeAccounts.length,
+          netWorthByCurrency: data.finance.netWorthByCurrency,
+          monthlySummary: data.finance.monthlySummary,
+          upcomingPayments: data.finance.upcomingPayments.slice(0, 4),
+          savingsGoalsCount: data.finance.savingsGoals.length,
+        }}
       />
     </div>
   );

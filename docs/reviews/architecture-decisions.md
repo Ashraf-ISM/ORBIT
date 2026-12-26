@@ -71,14 +71,21 @@ All previously dangling references from the initial Phase 0 drafts have been for
 ---
 
 ### ADR-07 — Finance Domain Rules & Indian Market Enhancements
-- **Status:** **DEFERRED — Resolve Before Phase 3** *(Do not prematurely implement)*
-- **Pending decisions:** (1) Non-zero account archiving vs Net Worth inclusion; (2) Unified Transactions + Transfers ledger keyset cursor; (3) `skipDueOccurrence` for `auto_post = false` recurring bills; (4) Loan payment cross-currency linkage; (5) Indian Financial Year (`Apr–Mar`) preset (`fiscal_year_start_month`) & dual `Withdrawal`/`Deposit` CSV columns; (6) Credit-card opening-balance sign UX & savings withdrawal floor. *(Note: critical reconciliation trigger `opening_balance_date` forward-move guard `F-33` is already documented in `07-database-schema.md`.)*
+- **Status:** **RESOLVED & IMPLEMENTED IN PHASE 3** *(2026-12-26)*
+- **Decision:**
+  1. **Account archiving:** Archiving (`is_active = false`) is permitted even with non-zero balances; Liquid Position and Net Worth sum active accounts only, while archived ledgers remain viewable under `/finance/accounts/[id]`.
+  2. **Transfers:** Stored in `public.account_transfers`, merged chronologically with transactions on account ledgers, and strictly excluded from income/expense/budget/savings-rate analytics.
+  3. **Manual recurring bills:** Rules with `auto_post = false` support both idempotent `confirmDueOccurrenceAction` and `skipDueOccurrenceAction` (advancing `next_occurrence_date`).
+  4. **Loan payment linked expense:** `record_loan_payment` RPC enforces matching loan and account currency via composite FK `transactions(account_id, user_id, currency)` and defaults UI selection to `Loan & EMI` (`is_debt_repayment = true`).
+  5. **Indian market enhancements:** Added **Indian Financial Year (`Apr 1 – Mar 31`)** preset in `/finance/analytics` and dual **Withdrawal / Deposit (Debit / Credit)** column mapping alongside single Amount + `DD/MM/YYYY` / `DD-MM-YYYY` / `YYYY-MM-DD` / `MM/DD/YYYY` date parsing in `/finance/import`.
+  6. **Credit-card sign & savings floor:** Negative credit-card balances display as `Card Outstanding = −balance`; savings goal net balance cannot drop below `0` (enforced by PostgreSQL trigger `savings_contrib_assert_nonneg`).
 
 ---
 
 ### ADR-08 — Vercel Hosting Tier, Serverless Limits & Background Jobs
-- **Status:** **DEFERRED — Resolve Before Phase 3/4/6** *(Do not prematurely implement)*
-- **Pending decisions:** (1) Moving >1 MB uploads (`uploadAvatar`, `previewImport`) to Route Handlers / signed upload URLs; (2) Durable Postgres/storage store for CSV import previews; (3) Streaming/background-worker/manifest architecture for Vault ZIP exports (`AUTH-08`); (4) Vercel Pro vs Supabase `pg_cron`+`pg_net` for 15-min billing reconciliation (`11:85`). *(Note: Vercel region `bom1` Mumbai is already applied in `06-software-architecture.md`.)*
+- **Status:** **PARTIALLY RESOLVED (Phase 3 Implemented · Phases 4 & 6 Deferred)** *(2026-12-26)*
+- **Phase 3 implemented decisions:** CSV uploads up to `5 MiB` are processed in dedicated Route Handler `POST /api/finance/import/preview` (avoiding the `1 MiB` Server Action body cap) and persisted durably in RLS-enforced `public.import_previews` (30-min TTL) rather than serverless process memory.
+- **Still deferred to Phases 4 & 6:** (1) Streaming/background-worker/manifest architecture for Vault ZIP exports (`AUTH-08`, Phase 4); (2) Vercel Pro vs Supabase `pg_cron`+`pg_net` for 15-min billing reconciliation (Phase 6). *(Vercel region `bom1` Mumbai is already configured in `06-software-architecture.md`.)*
 
 ---
 

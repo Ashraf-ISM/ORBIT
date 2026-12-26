@@ -51,9 +51,66 @@ export function mapDatabaseError(err: unknown): OrbitError {
     return new OrbitError('CONFLICT', 'A matching record already exists.');
   }
   if (code === '23503') {
+    if (message.includes('transactions_account_fk') || message.includes('account_transfers')) {
+      return new OrbitError(
+        'CONFLICT',
+        'This account is referenced by existing transactions or transfers. Archive it instead of deleting.',
+      );
+    }
     return new OrbitError('NOT_FOUND', 'The referenced item could not be found.');
   }
   if (code === '23514' || code === '22P02') {
+    if (message.includes('transaction_before_account_opening_date')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Transaction date cannot be earlier than the account opening balance date.',
+      );
+    }
+    if (message.includes('transfer_before_account_opening_date')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Transfer date cannot be earlier than either account’s opening balance date.',
+      );
+    }
+    if (message.includes('opening_balance_date_after_existing_entries')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Opening balance date cannot move past existing transactions or transfers on this account.',
+      );
+    }
+    if (message.includes('account_currency_immutable_when_referenced')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Account currency cannot be changed after transactions, transfers, rules, or linked goals exist.',
+      );
+    }
+    if (message.includes('category_kind_immutable_when_referenced')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Category type cannot be changed once referenced by transactions, budgets, or recurring rules.',
+      );
+    }
+    if (message.includes('savings_balance_cannot_be_negative')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Withdrawal exceeds the current saved balance on this goal.',
+      );
+    }
+    if (message.includes('loan_principal_exceeds_outstanding')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Principal repayment cannot exceed the loan’s remaining outstanding balance.',
+      );
+    }
+    if (message.includes('import_batch_undo_window_expired')) {
+      return new OrbitError(
+        'VALIDATION',
+        'The 24-hour undo window for this import batch has expired.',
+      );
+    }
+    if (message.includes('import_batch_already_undone')) {
+      return new OrbitError('CONFLICT', 'This import batch has already been undone.');
+    }
     return new OrbitError('VALIDATION', 'Please check the values you entered.');
   }
   if (code === '42501') {

@@ -1,0 +1,241 @@
+{
+  "description": "Shared canonical Finance calculation test vectors (D-031) mirrored between TypeScript decimal.js domain tests and PostgreSQL pgTAP tests.",
+  "accounts": [
+    {
+      "id": "acc-inr-savings",
+      "name": "HDFC Savings",
+      "type": "savings",
+      "currency": "INR",
+      "openingBalance": "10000.0000",
+      "openingBalanceDate": "2026-01-01",
+      "isActive": true
+    },
+    {
+      "id": "acc-inr-cc",
+      "name": "ICICI Coral Card",
+      "type": "credit_card",
+      "currency": "INR",
+      "openingBalance": "0.0000",
+      "openingBalanceDate": "2026-01-01",
+      "isActive": true
+    },
+    {
+      "id": "acc-usd-checking",
+      "name": "Wise USD",
+      "type": "current",
+      "currency": "USD",
+      "openingBalance": "500.0000",
+      "openingBalanceDate": "2026-01-01",
+      "isActive": true
+    },
+    {
+      "id": "acc-inr-archived",
+      "name": "Old Wallet",
+      "type": "wallet",
+      "currency": "INR",
+      "openingBalance": "2500.0000",
+      "openingBalanceDate": "2026-01-01",
+      "isActive": false
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx-1",
+      "accountId": "acc-inr-savings",
+      "categoryId": "cat-salary",
+      "type": "income",
+      "amount": "100000.0000",
+      "currency": "INR",
+      "transactionDate": "2026-03-01",
+      "isDebtRepayment": false
+    },
+    {
+      "id": "tx-2",
+      "accountId": "acc-inr-savings",
+      "categoryId": "cat-food",
+      "type": "expense",
+      "amount": "8500.5000",
+      "currency": "INR",
+      "transactionDate": "2026-03-05",
+      "isDebtRepayment": false
+    },
+    {
+      "id": "tx-3",
+      "accountId": "acc-inr-cc",
+      "categoryId": "cat-food",
+      "type": "expense",
+      "amount": "1500.2500",
+      "currency": "INR",
+      "transactionDate": "2026-03-10",
+      "isDebtRepayment": false
+    },
+    {
+      "id": "tx-4",
+      "accountId": "acc-inr-savings",
+      "categoryId": "cat-emi",
+      "type": "expense",
+      "amount": "15000.0000",
+      "currency": "INR",
+      "transactionDate": "2026-03-15",
+      "isDebtRepayment": true
+    },
+    {
+      "id": "tx-5",
+      "accountId": "acc-usd-checking",
+      "categoryId": "cat-food",
+      "type": "expense",
+      "amount": "120.7500",
+      "currency": "USD",
+      "transactionDate": "2026-03-12",
+      "isDebtRepayment": false
+    },
+    {
+      "id": "tx-pre-opening",
+      "accountId": "acc-inr-savings",
+      "categoryId": "cat-food",
+      "type": "expense",
+      "amount": "9999.0000",
+      "currency": "INR",
+      "transactionDate": "2025-12-20",
+      "isDebtRepayment": false
+    }
+  ],
+  "transfers": [
+    {
+      "id": "tr-1",
+      "fromAccountId": "acc-inr-savings",
+      "fromCurrency": "INR",
+      "fromAmount": "1000.0000",
+      "toAccountId": "acc-inr-cc",
+      "toCurrency": "INR",
+      "toAmount": "1000.0000",
+      "transferDate": "2026-03-20"
+    }
+  ],
+  "expectedAccountBalances": {
+    "acc-inr-savings": "85499.5000",
+    "acc-inr-cc": "-500.2500",
+    "acc-usd-checking": "379.2500",
+    "acc-inr-archived": "2500.0000"
+  },
+  "expectedCreditCard": {
+    "acc-inr-cc": {
+      "outstanding": "500.2500",
+      "creditSurplus": "0.0000"
+    }
+  },
+  "expectedLiquidPositionByCurrency": {
+    "INR": "84999.2500",
+    "USD": "379.2500"
+  },
+  "period": {
+    "from": "2026-03-01",
+    "to": "2026-03-31"
+  },
+  "expectedPeriodSummaryByCurrency": {
+    "INR": {
+      "income": "100000.0000",
+      "expense": "25000.7500",
+      "expenseExclDebt": "10000.7500",
+      "netCashflow": "74999.2500",
+      "savingsRatePct": 75
+    },
+    "USD": {
+      "income": "0.0000",
+      "expense": "120.7500",
+      "expenseExclDebt": "120.7500",
+      "netCashflow": "-120.7500",
+      "savingsRatePct": null
+    }
+  },
+  "budget": {
+    "id": "bud-mar",
+    "currency": "INR",
+    "startDate": "2026-03-01",
+    "endDate": "2026-03-31",
+    "warningThresholdPct": 80,
+    "lines": [
+      {
+        "lineId": "bl-food",
+        "categoryId": "cat-food",
+        "categoryName": "Food",
+        "limitAmount": "10000.0000"
+      },
+      {
+        "lineId": "bl-emi",
+        "categoryId": "cat-emi",
+        "categoryName": "Loan & EMI",
+        "limitAmount": "18000.0000"
+      },
+      {
+        "lineId": "bl-rent",
+        "categoryId": "cat-rent",
+        "categoryName": "Rent",
+        "limitAmount": "20000.0000"
+      }
+    ]
+  },
+  "expectedBudgetLines": [
+    {
+      "lineId": "bl-food",
+      "spentAmount": "10000.7500",
+      "remainingAmount": "-0.7500",
+      "utilizationPct": 100.01,
+      "state": "over"
+    },
+    {
+      "lineId": "bl-emi",
+      "spentAmount": "15000.0000",
+      "remainingAmount": "3000.0000",
+      "utilizationPct": 83.33,
+      "state": "warning"
+    },
+    {
+      "lineId": "bl-rent",
+      "spentAmount": "0.0000",
+      "remainingAmount": "20000.0000",
+      "utilizationPct": 0,
+      "state": "ok"
+    }
+  ],
+  "expectedBudgetExcludedOtherCurrencyCount": 1,
+  "savingsGoal": {
+    "targetAmount": "50000.0000",
+    "contributions": ["20000.0000", "15000.0000", "-5000.0000"]
+  },
+  "expectedSavingsGoal": {
+    "currentAmount": "30000.0000",
+    "remainingAmount": "20000.0000",
+    "progressPct": 60
+  },
+  "loan": {
+    "principalAmount": "500000.0000",
+    "openingOutstanding": "300000.0000",
+    "currency": "INR",
+    "status": "active",
+    "payments": [
+      {
+        "amount": "15000.0000",
+        "principalComponent": "12000.0000",
+        "interestComponent": "2800.0000",
+        "feesComponent": "200.0000"
+      },
+      {
+        "amount": "15000.0000",
+        "principalComponent": "12500.0000",
+        "interestComponent": "2500.0000",
+        "feesComponent": "0.0000"
+      }
+    ]
+  },
+  "expectedLoan": {
+    "outstandingAmount": "275500.0000",
+    "principalRepaid": "224500.0000",
+    "interestPaid": "5300.0000",
+    "progressPct": 44.9
+  },
+  "expectedNetWorthByCurrency": {
+    "INR": "-190500.7500",
+    "USD": "379.2500"
+  }
+}

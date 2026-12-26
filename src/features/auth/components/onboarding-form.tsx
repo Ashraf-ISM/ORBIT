@@ -49,6 +49,12 @@ export function OnboardingForm({
     'growth',
     'vault',
   ]);
+  const [createFirstAccount, setCreateFirstAccount] = React.useState(false);
+  const [accountName, setAccountName] = React.useState('Primary Bank Account');
+  const [accountType, setAccountType] = React.useState<
+    'savings' | 'current' | 'cash' | 'wallet' | 'credit_card' | 'other'
+  >('savings');
+  const [openingBalance, setOpeningBalance] = React.useState('0.00');
   const [error, setError] = React.useState<string | null>(null);
   const [isPending, setIsPending] = React.useState(false);
 
@@ -67,6 +73,13 @@ export function OnboardingForm({
       timezone,
       defaultCurrency,
       enabledModules,
+      firstAccount: createFirstAccount
+        ? {
+            name: accountName,
+            type: accountType,
+            openingBalance,
+          }
+        : null,
     });
     setIsPending(false);
 
@@ -143,8 +156,7 @@ export function OnboardingForm({
           Choose modules to highlight on your dashboard
         </legend>
         <p className="text-[0.8125rem] text-text-secondary">
-          You can rearrange or change these anytime. Optional first finance account setup arrives in
-          Phase 3.
+          You can rearrange or change these anytime from your dashboard.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {WORKSPACE_NAV_ITEMS.filter((item) => item.id !== 'dashboard' && item.id !== 'analytics').map(
@@ -174,6 +186,69 @@ export function OnboardingForm({
             },
           )}
         </div>
+      </fieldset>
+
+      <fieldset className="space-y-3 rounded-[12px] border border-border bg-surface-sunken/40 p-4">
+        <label className="flex cursor-pointer items-center gap-2.5 text-[0.875rem] font-semibold text-text-primary">
+          <input
+            type="checkbox"
+            checked={createFirstAccount}
+            onChange={(e) => setCreateFirstAccount(e.target.checked)}
+            className="h-4 w-4 accent-primary"
+          />
+          <span>Create my first finance account now (optional)</span>
+        </label>
+        {createFirstAccount ? (
+          <div className="grid gap-3 pt-1 sm:grid-cols-3">
+            <div className="space-y-1">
+              <Label htmlFor="onb-acc-name">Account name</Label>
+              <Input
+                id="onb-acc-name"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                placeholder="HDFC Savings"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="onb-acc-type">Type</Label>
+              <Select
+                id="onb-acc-type"
+                value={accountType}
+                onChange={(e) =>
+                  setAccountType(
+                    e.target.value as
+                      | 'savings'
+                      | 'current'
+                      | 'cash'
+                      | 'wallet'
+                      | 'credit_card'
+                      | 'other',
+                  )
+                }
+              >
+                <option value="savings">Savings</option>
+                <option value="current">Current</option>
+                <option value="cash">Cash</option>
+                <option value="wallet">Digital Wallet</option>
+                <option value="credit_card">Credit Card</option>
+                <option value="other">Other</option>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="onb-acc-bal">Opening balance ({defaultCurrency})</Label>
+              <Input
+                id="onb-acc-bal"
+                inputMode="decimal"
+                value={openingBalance}
+                onChange={(e) => setOpeningBalance(e.target.value)}
+              />
+            </div>
+          </div>
+        ) : (
+          <p className="text-[0.8125rem] text-text-secondary">
+            Skip this if you prefer to add bank accounts, wallets, or credit cards later in Finance.
+          </p>
+        )}
       </fieldset>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">

@@ -138,3 +138,16 @@ export const VAULT_SUB_NAV = [
   { id: 'notes', label: 'Notes', href: '/vault/notes', exact: false },
   { id: 'documents', label: 'Documents', href: '/vault/documents', exact: false },
 ] as const;
+
+export const FINANCE_SUB_NAV = [
+  { id: 'overview', label: 'Overview', href: '/finance', exact: true },
+  { id: 'transactions', label: 'Transactions', href: '/finance/transactions', exact: false },
+  { id: 'accounts', label: 'Accounts', href: '/finance/accounts', exact: false },
+  { id: 'budgets', label: 'Budgets', href: '/finance/budgets', exact: false },
+  { id: 'savings', label: 'Savings', href: '/finance/savings', exact: false },
+  { id: 'loans', label: 'Loans', href: '/finance/loans', exact: false },
+  { id: 'recurring', label: 'Recurring', href: '/finance/recurring', exact: false },
+  { id: 'categories', label: 'Categories', href: '/finance/categories', exact: false },
+  { id: 'import', label: 'Import', href: '/finance/import', exact: false },
+  { id: 'analytics', label: 'Analytics', href: '/finance/analytics', exact: false },
+] as const;

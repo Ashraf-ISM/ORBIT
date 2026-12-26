@@ -10,6 +10,33 @@ This log records only **empirically executed** test runs and verification gates.
 
 ---
 
+## Phase 3 — Personal Finance Verification (2026-12-26)
+
+### Executed & Passing
+
+| Check | Command | Result | Details |
+|---|---|---|---|
+| **ESLint + React 19 + Architecture Boundaries** | `npm run lint` (`eslint .`) | **PASS** | `0` errors, `0` warnings across Phases 1–3. Enforces pure `src/features/finance/domain/**`, `ADR-03` BFF-only boundary, `admin.ts` allowlist, and React 19 Compiler purity rules. |
+| **TypeScript Strict Mode** | `npm run typecheck` (`tsc --noEmit`) | **PASS** | `0` errors across all Phase 1–3 modules (including restored strict `src/types/database.ts` for migrations `0001–0008`). |
+| **Vitest Unit, Finance Golden Vectors & A11y Suite** | `npm run test:coverage` (`vitest run --coverage`) | **PASS** | **10/10 test files, 60/60 tests passed** (`3.63s`). Overall tracked coverage: **86.91% lines**. Shared golden vectors (`tests/fixtures/finance/vectors.json`) verified 100%. |
+| **Production Build** | `npm run build` (`next build`) | **PASS** | Next.js `16.5.3` (Turbopack) compiled in `2.9s`, TypeScript `6.5s`, **57/57 routes** (including 15 `/finance/**` routes + 2 `/api/finance/**` route handlers) + `Proxy (Middleware)` + `/manifest.webmanifest` built with `0` errors, `0` warnings. |
+
+#### Phase 3 Finance Domain Coverage (`vitest run --coverage`)
+
+| File | Stmts | Branch | Funcs | Lines | Gate (≥ 80% lines) |
+|---|---|---|---|---|---|
+| `src/features/finance/domain/calculations.ts` | 97.45% | 78.94% | 100% | **99.31%** | PASS |
+| `src/features/finance/domain/csv.ts` | 83.26% | 63.78% | 89.47% | **87.39%** | PASS |
+
+### Pending Push to `orbit-dev` & GitHub Actions CI
+
+| Check | Suite / Command | Status | Action Needed |
+|---|---|---|---|
+| **Phase 3 Migration `0008_finance.sql` & pgTAP Suite** | `supabase/migrations/0008_finance.sql`, `supabase/tests/0008_finance_rls.test.sql` (20 assertions) (`npx supabase db push` + CI `database-rls` job) | **NOT RUN** | Push `0008_finance.sql` to linked `orbit-dev` (`npx supabase db push`) and push commit to GitHub to run CI `supabase db reset && supabase test db supabase/tests/*.test.sql`. |
+| **Playwright Phase 3 Route & API Guards** | `tests/e2e/phase3-finance-routes.spec.ts` (CI `e2e-smoke` job) | **NOT RUN** | Triggered automatically on push to GitHub Actions CI. |
+
+---
+
 ## Phase 2 — Core Workspace Verification (2026-12-26)
 
 ### Executed & Passing

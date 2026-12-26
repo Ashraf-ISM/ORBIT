@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckSquare, FileText, Search, Target, X } from 'lucide-react';
+import { CheckSquare, FileText, Search, Target, Wallet, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +13,7 @@ const ENTITY_META = {
   task: { label: 'Tasks', icon: CheckSquare },
   goal: { label: 'Goals', icon: Target },
   note: { label: 'Notes', icon: FileText },
+  transaction: { label: 'Transactions', icon: Wallet },
 } as const;
 
 export function GlobalSearchDialog({
@@ -128,7 +129,7 @@ export function GlobalSearchDialog({
           ref={inputRef}
           value={query}
           onChange={(e) => handleQueryChange(e.target.value)}
-          placeholder="Search tasks, goals, and notes…"
+          placeholder="Search tasks, goals, notes, and transactions…"
           aria-label="Search workspace"
           className="border-0 bg-transparent px-1 shadow-none focus-visible:outline-none"
         />
@@ -164,11 +165,11 @@ export function GlobalSearchDialog({
           <p className="px-3 py-6 text-center text-[0.875rem] text-danger">{error}</p>
         ) : query.trim().length === 0 ? (
           <div className="px-3 py-8 text-center text-[0.875rem] text-text-secondary">
-            Type to search across your tasks, goals, and Vault notes.
+            Type to search across your tasks, goals, Vault notes, and finance transactions.
           </div>
         ) : hits.length === 0 ? (
           <div className="px-3 py-8 text-center text-[0.875rem] text-text-secondary">
-            No matching tasks, goals, or notes for &ldquo;{query.trim()}&rdquo;.
+            No matching tasks, goals, notes, or transactions for &ldquo;{query.trim()}&rdquo;.
           </div>
         ) : (
           <ul className="space-y-1">

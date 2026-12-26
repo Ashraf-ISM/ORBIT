@@ -24,7 +24,11 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { MoneyText } from '@/components/shared/money-text';
 import { QuickAddDialog } from '@/features/dashboard/components/quick-add-dialog';
+import type { DecimalString } from '@/lib/money';
+import type { PeriodSummaryRow } from '@/features/finance/domain/calculations';
+import type { UpcomingPaymentItem } from '@/features/finance/server/queries';
 import {
   DASHBOARD_WIDGET_CATALOG,
   defaultDashboardLayout,
@@ -45,6 +49,7 @@ import { cn } from '@/lib/utils/cn';
 export interface DashboardWorkspaceProps {
   today: string;
   timezone: string;
+  defaultCurrency: string;
   initialLayout: DashboardWidgetLayoutItem[];
   todayTasks: TaskWithMeta[];
   overdueTasks: TaskWithMeta[];
@@ -60,11 +65,19 @@ export interface DashboardWorkspaceProps {
     updated_at: string;
   }>;
   weeklyInsights: WeeklyInsight[];
+  finance: {
+    activeAccountsCount: number;
+    netWorthByCurrency: Record<string, DecimalString>;
+    monthlySummary: PeriodSummaryRow[];
+    upcomingPayments: UpcomingPaymentItem[];
+    savingsGoalsCount: number;
+  };
 }
 
 export function DashboardWorkspaceClient({
   today,
   timezone,
+  defaultCurrency,
   initialLayout,
   todayTasks,
   overdueTasks,
@@ -73,6 +86,7 @@ export function DashboardWorkspaceClient({
   activeGoals,
   recentNotes,
   weeklyInsights,
+  finance,
 }: DashboardWorkspaceProps) {
   const router = useRouter();
   const [layout, setLayout] = React.useState(initialLayout);
@@ -488,31 +502,116 @@ export function DashboardWorkspaceClient({
           </Card>
         );
 
-      case 'finance_preview':
+      case 'finance_preview': {
+        const currencies = Object.keys(finance.netWorthByCurrency);
         return (
           <Card key={id}>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2">
                   <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
-                  Personal Finance
+                  Financial Overview
                 </CardTitle>
-                <Badge variant="default">Phase 3</Badge>
+                <Link href="/finance" className="text-[0.75rem] font-medium text-primary hover:underline">
+                  Open Finance →
+                </Link>
               </div>
               <CardDescription>
-                Accounts, decimal-safe cash flow, budgets, savings goals, and loans connect here in Phase 3.
+                {finance.activeAccountsCount > 0
+                  ? `${finance.activeAccountsCount} active account${finance.activeAccountsCount === 1 ? '' : 's'} · ${finance.savingsGoalsCount} active savings goal${finance.savingsGoalsCount === 1 ? '' : 's'}`
+                  : 'Fixed-precision decimal accounting across bank, cash, wallet, and credit cards.'}
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <Link
-                href="/finance"
-                className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-              >
-                View Finance roadmap
-              </Link>
+            <CardContent className="space-y-3">
+              {finance.activeAccountsCount === 0 ? (
+                <div className="rounded-[10px] border border-dashed border-border px-4 py-5 text-center">
+                  <p className="text-[0.875rem] text-text-secondary">
+                    Create your first account ({defaultCurrency}) to track balances and monthly cash flow.
+                  </p>
+                  <Link
+                    href="/finance/accounts"
+                    className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'mt-3' })}
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Add account
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    {currencies.slice(0, 2).map((curr) => {
+                      const nw = finance.netWorthByCurrency[curr] ?? '0.0000';
+                      const period = finance.monthlySummary.find((m) => m.currency === curr);
+                      return (
+                        <div
+                          key={curr}
+                          className="rounded-[10px] border border-border bg-surface-sunken/40 p-3 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between text-[0.875rem]">
+                            <span className="text-text-secondary">Net worth ({curr})</span>
+                            <MoneyText amount={nw} currency={curr} className="font-semibold" />
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[0.75rem] text-text-secondary">
+                            <span>
+                              In: <MoneyText amount={period?.income ?? '0.0000'} currency={curr} tone="income" />
+                            </span>
+                            <span>
+                              Out: <MoneyText amount={period?.expense ?? '0.0000'} currency={curr} />
+                            </span>
+                            <span>
+                              Net: <MoneyText amount={period?.netCashflow ?? '0.0000'} currency={curr} showPlusSign />
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {finance.upcomingPayments.length > 0 ? (
+                    <div className="space-y-1.5">
+                      <p className="text-[0.75rem] font-medium text-text-tertiary">
+                        Upcoming bills &amp; EMIs (7d)
+                      </p>
+                      <ul className="divide-y divide-border/70 text-[0.8125rem]">
+                        {finance.upcomingPayments.slice(0, 3).map((item) => (
+                          <li key={`${item.kind}-${item.id}`} className="flex items-center justify-between py-1.5">
+                            <Link href={item.href} className="truncate font-medium text-text-primary hover:text-primary">
+                              {item.title}
+                            </Link>
+                            <span className="shrink-0 text-text-secondary">
+                              {item.dueDate}
+                              {item.amount ? (
+                                <>
+                                  {' '}· <MoneyText amount={item.amount} currency={item.currency} />
+                                </>
+                              ) : null}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Link
+                      href="/finance/transactions"
+                      className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+                    >
+                      Transactions
+                    </Link>
+                    <Link
+                      href="/finance/budgets"
+                      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                    >
+                      Budgets
+                    </Link>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         );
+      }
     }
   };
 
@@ -537,6 +636,13 @@ export function DashboardWorkspaceClient({
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Goal
           </Button>
+          <Link
+            href="/finance/transactions"
+            className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          >
+            <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
+            Transaction
+          </Link>
         </div>
 
         <Button

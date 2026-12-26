@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckSquare, FileText, Flame, Target } from 'lucide-react';
+import { CheckSquare, FileText, Flame, Target, Wallet } from 'lucide-react';
 import { requireWorkspaceContext } from '@/lib/auth/session';
 import { getDashboardData } from '@/features/dashboard/server/queries';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatCard } from '@/components/shared/stat-card';
+import { MoneyText } from '@/components/shared/money-text';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -16,12 +17,13 @@ export const metadata: Metadata = {
 export default async function AnalyticsPage() {
   const ctx = await requireWorkspaceContext();
   const data = await getDashboardData(ctx);
+  const financeCurrencies = Object.keys(data.finance.netWorthByCurrency);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Personal Analytics"
-        description="Unified progress metrics reconciled directly with your Planner, Growth, and Vault records."
+        description="Unified progress metrics reconciled directly with your Finance, Planner, Growth, and Vault records."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -56,9 +58,83 @@ export default async function AnalyticsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2">
+                <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
+                Financial Summary (This Month)
+              </CardTitle>
+              <Link
+                href="/finance/analytics"
+                className="text-[0.8125rem] font-medium text-primary hover:underline"
+              >
+                Finance analytics →
+              </Link>
+            </div>
+            <CardDescription>
+              Per-currency net worth, cash flow, and savings rate reconciled from your ledger.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {financeCurrencies.length === 0 ? (
+              <div className="rounded-[10px] border border-dashed border-border p-4 text-center">
+                <p className="text-[0.875rem] text-text-secondary">
+                  Add a finance account to track net worth, cash flow, and spending trends here.
+                </p>
+                <Link
+                  href="/finance/accounts"
+                  className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'mt-3' })}
+                >
+                  Set up first account
+                </Link>
+              </div>
+            ) : (
+              financeCurrencies.map((curr) => {
+                const nw = data.finance.netWorthByCurrency[curr] ?? '0.0000';
+                const period = data.finance.monthlySummary.find((m) => m.currency === curr);
+                return (
+                  <div
+                    key={curr}
+                    className="rounded-[10px] border border-border bg-surface-sunken/40 p-3.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <Badge variant="default">{curr}</Badge>
+                      <span className="text-[0.875rem] font-semibold">
+                        Net worth: <MoneyText amount={nw} currency={curr} />
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-[0.8125rem]">
+                      <div>
+                        <p className="text-[0.75rem] text-text-tertiary">Income</p>
+                        <MoneyText amount={period?.income ?? '0.0000'} currency={curr} tone="income" />
+                      </div>
+                      <div>
+                        <p className="text-[0.75rem] text-text-tertiary">Expense</p>
+                        <MoneyText amount={period?.expense ?? '0.0000'} currency={curr} />
+                      </div>
+                      <div>
+                        <p className="text-[0.75rem] text-text-tertiary">Savings Rate</p>
+                        <span className="font-medium tabular-nums">
+                          {period?.savingsRatePct !== null && period?.savingsRatePct !== undefined
+                            ? `${period.savingsRatePct}%`
+                            : '—'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Growth &amp; Productivity Insights</CardTitle>
-              <Link href="/growth/analytics" className="text-[0.8125rem] font-medium text-primary hover:underline">
+              <Link
+                href="/growth/analytics"
+                className="text-[0.8125rem] font-medium text-primary hover:underline"
+              >
                 Growth analytics →
               </Link>
             </div>
@@ -82,27 +158,14 @@ export default async function AnalyticsPage() {
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>Financial &amp; Career Trends</CardTitle>
-              <Badge variant="default">Phases 3–4</Badge>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Link href="/finance/analytics" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+                Finance Analytics
+              </Link>
+              <Link href="/career" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                Career (Phase 4)
+              </Link>
             </div>
-            <CardDescription>
-              Multi-currency cash flow, category breakdowns, savings rate, and career skill logs join
-              this dashboard as their modules launch.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Link href="/finance" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
-              Finance (Phase 3)
-            </Link>
-            <Link href="/career" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
-              Career (Phase 4)
-            </Link>
           </CardContent>
         </Card>
       </div>

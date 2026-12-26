@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidTimeZone } from '@/lib/dates';
+import { isValidDecimalString, normalizeDecimal } from '@/lib/money';
 
 export const passwordSchema = z
   .string()
@@ -56,6 +57,18 @@ export const onboardingSchema = z.object({
   timezone: z.string().refine(isValidTimeZone, 'Please choose a valid IANA time zone.'),
   defaultCurrency: z.string().regex(/^[A-Z]{3}$/, 'Currency must be a 3-letter ISO code.'),
   enabledModules: z.array(z.string()).min(1, 'Select at least one workspace module.'),
+  firstAccount: z
+    .object({
+      name: z.string().trim().min(1, 'Account name is required.').max(80),
+      type: z.enum(['savings', 'current', 'cash', 'wallet', 'credit_card', 'other']).default('savings'),
+      openingBalance: z
+        .string()
+        .trim()
+        .refine((v) => isValidDecimalString(v), 'Enter a valid opening balance.')
+        .transform((v) => normalizeDecimal(v, 4)),
+    })
+    .optional()
+    .nullable(),
 });
 
 export type SignUpInput = z.infer<typeof signUpSchema>;

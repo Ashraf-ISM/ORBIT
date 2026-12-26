@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/config/legal';
 import { defineAction } from '@/lib/actions/define-action';
 import { sanitizeNextPath } from '@/lib/auth/redirects';
+import { todayLocal } from '@/lib/dates';
 import { getPublicEnv, isSupabaseConfigured } from '@/lib/env';
 import { mapDatabaseError, OrbitError, type ActionResult } from '@/lib/errors';
 import { logger } from '@/lib/logger';
@@ -263,13 +264,32 @@ export const acceptConsentsAction = defineAction({
 export const completeOnboardingAction = defineAction({
   name: 'auth.completeOnboarding',
   schema: onboardingSchema,
-  revalidatePaths: ['/dashboard', '/settings/profile'],
+  revalidatePaths: ['/dashboard', '/settings/profile', '/finance', '/finance/accounts'],
   handler: async ({ input, ctx }) => {
     const layout = input.enabledModules.map((moduleId, idx) => ({
       widget: moduleId,
       visible: true,
       order: idx,
     }));
+
+    let defaultAccountId: string | null = null;
+    if (input.firstAccount) {
+      const openDate = todayLocal(input.timezone, ctx.now);
+      const { data: createdAcc, error: accErr } = await ctx.supabase
+        .from('finance_accounts')
+        .insert({
+          user_id: ctx.user.id,
+          name: input.firstAccount.name,
+          type: input.firstAccount.type,
+          currency: input.defaultCurrency,
+          opening_balance: input.firstAccount.openingBalance,
+          opening_balance_date: openDate,
+        })
+        .select('id')
+        .single();
+      if (accErr && accErr.code !== '23505') throw mapDatabaseError(accErr);
+      defaultAccountId = createdAcc?.id ?? null;
+    }
 
     const [profileRes, settingsRes] = await Promise.all([
       ctx.supabase
@@ -285,6 +305,7 @@ export const completeOnboardingAction = defineAction({
         .from('user_settings')
         .update({
           dashboard_layout: layout,
+          ...(defaultAccountId ? { default_account_id: defaultAccountId } : {}),
         })
         .eq('user_id', ctx.user.id),
     ]);
