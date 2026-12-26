@@ -1,6 +1,8 @@
 import * as React from 'react';
+import Link from 'next/link';
 import { Lock, ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils/cn';
 
@@ -33,7 +35,7 @@ export function PermissionState({
         </div>
         {isPlanLocked ? (
           <Badge variant="primary" className="mt-3">
-            Upgrade available in R2
+            Upgrade plan
           </Badge>
         ) : null}
         <h2 className="mt-3 text-[1.125rem] font-semibold text-text-primary">{title}</h2>
@@ -61,6 +63,11 @@ export function PlanGate({ allowed, featureName, description, children }: PlanGa
       kind="plan_locked"
       title={`${featureName} is not included in your current plan`}
       description={description}
+      action={
+        <Link href="/settings/billing" className={buttonVariants({ variant: 'primary', size: 'sm' })}>
+          View plans &amp; billing
+        </Link>
+      }
     />
   );
 }

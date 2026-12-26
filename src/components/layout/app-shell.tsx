@@ -31,6 +31,7 @@ import { signOutAction } from '@/features/auth/server/actions';
 import { GlobalSearchDialog } from '@/features/search/components/global-search-dialog';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { QuickAddDialog } from '@/features/dashboard/components/quick-add-dialog';
+import { ContextualAiPanel } from '@/features/ai/components/contextual-ai-panel';
 import type { NotificationRow } from '@/features/notifications/server/queries';
 import { cn } from '@/lib/utils/cn';
 
@@ -300,7 +301,7 @@ export function AppShell({
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-accent-ai" aria-hidden="true" />
                 <span className="text-[0.875rem] font-semibold text-text-primary">ORBIT AI</span>
-                <Badge variant="ai">Phase 5</Badge>
+                <Badge variant="ai">Assistant</Badge>
               </div>
               <Button
                 variant="ghost"
@@ -312,25 +313,7 @@ export function AppShell({
                 <X className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-            <div className="flex flex-1 flex-col justify-between p-5">
-              <div className="space-y-3">
-                <p className="text-[0.875rem] text-text-secondary">
-                  Contextual AI chat, read tools, and preview-and-confirm actions land in{' '}
-                  <strong>Phase 5</strong>.
-                </p>
-                <p className="text-[0.8125rem] text-text-tertiary">
-                  Configure your per-domain AI privacy scopes anytime in{' '}
-                  <Link href="/settings/privacy" className="text-primary underline">
-                    Settings → Privacy &amp; AI
-                  </Link>
-                  .
-                </p>
-              </div>
-              <p className="rounded-[10px] border border-border bg-surface-sunken p-3 text-[0.75rem] text-text-secondary">
-                ORBIT AI can make mistakes. Check important information. Outputs are not financial
-                or medical advice.
-              </p>
-            </div>
+            <ContextualAiPanel />
           </aside>
         ) : null}
       </div>

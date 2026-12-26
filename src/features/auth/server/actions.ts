@@ -316,3 +316,59 @@ export const completeOnboardingAction = defineAction({
     return { completed: true };
   },
 });
+
+/**
+ * Initiates server-side Google OAuth PKCE flow (AUTH-09, ADR-03, ADR-05).
+ * Returns the provider authorization URL; callback sets httpOnly cookies and
+ * routes new OAuth users through the mandatory `/onboarding/consent` gate.
+ */
+export async function signInWithGoogleAction(
+  nextPath?: string,
+): Promise<ActionResult<{ url: string }>> {
+  const requestId = crypto.randomUUID();
+  if (!isSupabaseConfigured()) return configMissingResult();
+
+  if (process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED !== 'true') {
+    return {
+      ok: false,
+      error: {
+        code: 'CONFIG_ERROR',
+        message: 'Google sign-in is not enabled on this environment yet.',
+        requestId,
+      },
+    };
+  }
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { NEXT_PUBLIC_SITE_URL } = getPublicEnv();
+    const safeNext = sanitizeNextPath(nextPath, '/dashboard');
+    const callbackUrl = `${NEXT_PUBLIC_SITE_URL.replace(/\/+$/, '')}/auth/callback?next=${encodeURIComponent(safeNext)}`;
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: callbackUrl,
+      },
+    });
+
+    if (error || !data.url) {
+      return {
+        ok: false,
+        error: {
+          code: 'INTERNAL',
+          message: error?.message || 'Unable to start Google sign-in right now.',
+          requestId,
+        },
+      };
+    }
+
+    return { ok: true, data: { url: data.url } };
+  } catch (err) {
+    const mapped = mapDatabaseError(err);
+    return {
+      ok: false,
+      error: { code: mapped.code, message: mapped.message, requestId },
+    };
+  }
+}

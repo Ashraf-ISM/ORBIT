@@ -3,9 +3,9 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, History, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Download, History, Paperclip, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,12 @@ import {
   deleteTransactionAction,
   updateTransactionAction,
 } from '@/features/finance/server/actions';
+import {
+  attachDocumentAction,
+  detachDocumentAction,
+} from '@/features/vault/server/documents-actions';
+import { formatBytes } from '@/features/vault/domain/files';
+import type { DocumentRow } from '@/features/vault/server/documents-queries';
 import { PAYMENT_METHODS } from '@/features/finance/schemas';
 import {
   PAYMENT_METHOD_LABELS,
@@ -34,11 +40,15 @@ export function TransactionDetailClient({
   auditLogs,
   accounts,
   categories,
+  attachments,
+  availableDocuments,
 }: {
   transaction: TransactionItem;
   auditLogs: Database['public']['Tables']['audit_logs']['Row'][];
   accounts: AccountWithBalance[];
   categories: CategoryRow[];
+  attachments: DocumentRow[];
+  availableDocuments: DocumentRow[];
 }) {
   const router = useRouter();
   const [type, setType] = React.useState<CashflowKind>(transaction.type);
@@ -55,6 +65,43 @@ export function TransactionDetailClient({
   const [saving, setSaving] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
+  const [selectedDocId, setSelectedDocId] = React.useState('');
+  const [attaching, setAttaching] = React.useState(false);
+
+  const attachedIds = new Set(attachments.map((d) => d.id));
+  const attachableDocs = availableDocuments.filter((d) => !attachedIds.has(d.id));
+
+  const handleAttachDoc = async () => {
+    if (!selectedDocId) return;
+    setAttaching(true);
+    const res = await attachDocumentAction({
+      target: 'transaction',
+      targetId: transaction.id,
+      documentId: selectedDocId,
+    });
+    setAttaching(false);
+    if (!res.ok) {
+      toast.error(res.error.message);
+      return;
+    }
+    setSelectedDocId('');
+    toast.success('Document attached to transaction.');
+    router.refresh();
+  };
+
+  const handleDetachDoc = async (documentId: string) => {
+    const res = await detachDocumentAction({
+      target: 'transaction',
+      targetId: transaction.id,
+      documentId,
+    });
+    if (!res.ok) {
+      toast.error(res.error.message);
+      return;
+    }
+    toast.success('Attachment removed.');
+    router.refresh();
+  };
 
   const selectedAccount = accounts.find((a) => a.id === accountId);
   const matchingCategories = categories.filter(
@@ -260,35 +307,128 @@ export function TransactionDetailClient({
           </CardContent>
         </Card>
 
-        {/* Audit History */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <History className="h-4 w-4 text-primary" aria-hidden="true" />
-              Audit Trail ({auditLogs.length})
-            </CardTitle>
-            <CardDescription>Immutable log of financial mutations.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {auditLogs.length === 0 ? (
-              <p className="text-[0.875rem] text-text-secondary">No audit events recorded.</p>
-            ) : (
-              <ul className="space-y-3 text-[0.8125rem]">
-                {auditLogs.map((log) => (
-                  <li key={log.id} className="rounded-[10px] border border-border p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="default">{log.action}</Badge>
-                      <span className="text-[0.75rem] text-text-tertiary">
-                        {new Date(log.created_at).toLocaleString()}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-[0.75rem] text-text-secondary">Actor: {log.actor}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          {/* Receipts & Attachments (FIN-15) */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Paperclip className="h-4 w-4 text-primary" aria-hidden="true" />
+                Receipts &amp; Attachments ({attachments.length})
+              </CardTitle>
+              <CardDescription>
+                Link private Vault receipts or invoices.{' '}
+                <Link
+                  href="/vault/documents?kind=receipt"
+                  className="font-medium text-primary hover:underline"
+                >
+                  Upload receipt
+                </Link>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {attachableDocs.length > 0 ? (
+                <div className="flex gap-2">
+                  <Select
+                    aria-label="Choose a Vault document to attach"
+                    value={selectedDocId}
+                    onChange={(e) => setSelectedDocId(e.target.value)}
+                    className="flex-1 text-xs"
+                  >
+                    <option value="">Select Vault document…</option>
+                    {attachableDocs.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        {doc.name}
+                      </option>
+                    ))}
+                  </Select>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={!selectedDocId || attaching}
+                    onClick={() => void handleAttachDoc()}
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Attach
+                  </Button>
+                </div>
+              ) : null}
+
+              {attachments.length === 0 ? (
+                <p className="text-[0.8125rem] text-text-secondary">
+                  No documents attached to this transaction yet.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {attachments.map((doc) => (
+                    <li
+                      key={doc.id}
+                      className="flex items-center justify-between gap-2 rounded-[10px] border border-border px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <Link
+                          href={`/vault/documents/${doc.id}`}
+                          className="block truncate font-medium text-text-primary hover:text-primary"
+                        >
+                          {doc.name}
+                        </Link>
+                        <span className="text-text-tertiary">{formatBytes(doc.size_bytes)}</span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <a
+                          href={`/api/vault/documents/${doc.id}/download`}
+                          className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+                          aria-label={`Download ${doc.name}`}
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                        </a>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Detach ${doc.name}`}
+                          onClick={() => void handleDetachDoc(doc.id)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-text-secondary hover:text-danger" />
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Audit History */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <History className="h-4 w-4 text-primary" aria-hidden="true" />
+                Audit Trail ({auditLogs.length})
+              </CardTitle>
+              <CardDescription>Immutable log of financial mutations.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {auditLogs.length === 0 ? (
+                <p className="text-[0.875rem] text-text-secondary">No audit events recorded.</p>
+              ) : (
+                <ul className="space-y-3 text-[0.8125rem]">
+                  {auditLogs.map((log) => (
+                    <li key={log.id} className="rounded-[10px] border border-border p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant="default">{log.action}</Badge>
+                        <span className="text-[0.75rem] text-text-tertiary">
+                          {new Date(log.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[0.75rem] text-text-secondary">Actor: {log.actor}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       <ConfirmDialog

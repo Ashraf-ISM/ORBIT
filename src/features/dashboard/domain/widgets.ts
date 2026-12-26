@@ -5,7 +5,9 @@ export type DashboardWidgetId =
   | 'active_goals'
   | 'recent_notes'
   | 'weekly_insights'
-  | 'finance_preview';
+  | 'finance_preview'
+  | 'career_progress'
+  | 'recent_journal';
 
 export interface DashboardWidgetLayoutItem {
   widget: DashboardWidgetId;
@@ -61,6 +63,18 @@ export const DASHBOARD_WIDGET_CATALOG: readonly DashboardWidgetMeta[] = [
     id: 'finance_preview',
     title: 'Financial Overview',
     description: 'Live multi-currency net worth, monthly cash flow, active accounts, and upcoming bills.',
+    defaultVisible: true,
+  },
+  {
+    id: 'career_progress',
+    title: 'Career Development',
+    description: 'Active projects, recent skill practice, upcoming interviews, and certification alerts.',
+    defaultVisible: true,
+  },
+  {
+    id: 'recent_journal',
+    title: 'Recent Journal Entries',
+    description: 'Date-only links to your latest private reflections (respects preview privacy settings).',
     defaultVisible: true,
   },
 ] as const;

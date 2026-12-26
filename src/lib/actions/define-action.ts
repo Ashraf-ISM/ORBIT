@@ -6,6 +6,7 @@ import { getWorkspaceContext, type WorkspaceContext } from '@/lib/auth/session';
 import { can, type FeatureKey } from '@/lib/entitlements';
 import { mapDatabaseError, OrbitError, type ActionResult } from '@/lib/errors';
 import { hashUserIdForLog, logger } from '@/lib/logger';
+import { reportServerError } from '@/lib/monitoring/server';
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 
@@ -108,13 +109,21 @@ export function defineAction<TSchema extends z.ZodType, TOutput>(
       return { ok: true, data };
     } catch (err) {
       const mapped = mapDatabaseError(err);
-      logger.warn({
-        action: options.name,
-        userHash,
-        requestId,
-        durationMs: Date.now() - startedAt,
-        outcome: mapped.code,
-      });
+      if (mapped.code === 'INTERNAL') {
+        void reportServerError(err, {
+          area: `action:${options.name}`,
+          requestId,
+          userHash,
+        });
+      } else {
+        logger.warn({
+          action: options.name,
+          userHash,
+          requestId,
+          durationMs: Date.now() - startedAt,
+          outcome: mapped.code,
+        });
+      }
 
       return {
         ok: false,

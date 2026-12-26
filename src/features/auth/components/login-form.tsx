@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/shared/password-input';
-import { signInAction } from '@/features/auth/server/actions';
+import { signInAction, signInWithGoogleAction } from '@/features/auth/server/actions';
 
 export function LoginForm({ nextPath, notice }: { nextPath?: string; notice?: string }) {
   const router = useRouter();
@@ -17,6 +17,20 @@ export function LoginForm({ nextPath, notice }: { nextPath?: string; notice?: st
   const [password, setPassword] = React.useState('');
   const [formError, setFormError] = React.useState<string | null>(null);
   const [isPending, setIsPending] = React.useState(false);
+  const [googlePending, setGooglePending] = React.useState(false);
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === 'true';
+
+  const handleGoogleSignIn = async () => {
+    setFormError(null);
+    setGooglePending(true);
+    const res = await signInWithGoogleAction(nextPath);
+    setGooglePending(false);
+    if (!res.ok) {
+      setFormError(res.error.message);
+      return;
+    }
+    window.location.href = res.data.url;
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -107,6 +121,27 @@ export function LoginForm({ nextPath, notice }: { nextPath?: string; notice?: st
       <Button type="submit" className="w-full" size="lg" isLoading={isPending} loadingLabel="Signing in…">
         Sign in
       </Button>
+
+      {googleEnabled ? (
+        <div className="space-y-3 pt-1">
+          <div className="relative flex items-center justify-center text-xs text-text-tertiary">
+            <span className="h-px flex-1 bg-border" />
+            <span className="px-3">or</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            isLoading={googlePending}
+            loadingLabel="Connecting to Google…"
+            onClick={() => void handleGoogleSignIn()}
+          >
+            Continue with Google
+          </Button>
+        </div>
+      ) : null}
     </form>
   );
 }

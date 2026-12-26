@@ -2,11 +2,26 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckSquare, FileText, Search, Target, Wallet, X } from 'lucide-react';
+import {
+  Briefcase,
+  CheckSquare,
+  File,
+  FileText,
+  NotebookPen,
+  Search,
+  Sparkles,
+  Target,
+  Wallet,
+  X,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { searchWorkspaceAction, type WorkspaceSearchHit } from '@/features/search/server/actions';
+import {
+  searchWorkspaceAction,
+  semanticSearchAction,
+  type WorkspaceSearchHit,
+} from '@/features/search/server/actions';
 import { cn } from '@/lib/utils/cn';
 
 const ENTITY_META = {
@@ -14,7 +29,21 @@ const ENTITY_META = {
   goal: { label: 'Goals', icon: Target },
   note: { label: 'Notes', icon: FileText },
   transaction: { label: 'Transactions', icon: Wallet },
+  document: { label: 'Documents', icon: File },
+  project: { label: 'Projects', icon: Briefcase },
+  skill: { label: 'Skills', icon: Sparkles },
+  journal: { label: 'Journal', icon: NotebookPen },
 } as const;
+
+interface DisplaySearchHit {
+  entityType: WorkspaceSearchHit['entityType'];
+  entityId: string;
+  title: string;
+  snippet: string;
+  href: string;
+  score?: number;
+  matchedTerms?: string[];
+}
 
 export function GlobalSearchDialog({
   open,
@@ -27,9 +56,10 @@ export function GlobalSearchDialog({
   const dialogRef = React.useRef<HTMLDialogElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
+  const [mode, setMode] = React.useState<'keyword' | 'semantic'>('keyword');
   const [query, setQuery] = React.useState('');
   const [includeArchived, setIncludeArchived] = React.useState(false);
-  const [hits, setHits] = React.useState<WorkspaceSearchHit[]>([]);
+  const [hits, setHits] = React.useState<DisplaySearchHit[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [activeIndex, setActiveIndex] = React.useState(0);
@@ -64,15 +94,28 @@ export function GlobalSearchDialog({
     let cancelled = false;
     const timer = setTimeout(async () => {
       setLoading(true);
-      const res = await searchWorkspaceAction({ query: trimmed, includeArchived });
-      if (cancelled) return;
-      setLoading(false);
-      if (res.ok) {
-        setHits(res.data);
-        setActiveIndex(0);
-        setError(null);
+      if (mode === 'semantic') {
+        const res = await semanticSearchAction({ query: trimmed, includeArchived });
+        if (cancelled) return;
+        setLoading(false);
+        if (res.ok) {
+          setHits(res.data);
+          setActiveIndex(0);
+          setError(null);
+        } else {
+          setError(res.error.message);
+        }
       } else {
-        setError(res.error.message);
+        const res = await searchWorkspaceAction({ query: trimmed, includeArchived });
+        if (cancelled) return;
+        setLoading(false);
+        if (res.ok) {
+          setHits(res.data);
+          setActiveIndex(0);
+          setError(null);
+        } else {
+          setError(res.error.message);
+        }
       }
     }, 180);
 
@@ -80,7 +123,7 @@ export function GlobalSearchDialog({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, includeArchived, open]);
+  }, [query, includeArchived, open, mode]);
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -129,7 +172,11 @@ export function GlobalSearchDialog({
           ref={inputRef}
           value={query}
           onChange={(e) => handleQueryChange(e.target.value)}
-          placeholder="Search tasks, goals, notes, and transactions…"
+          placeholder={
+            mode === 'semantic'
+              ? 'Describe a concept (e.g. "salary tax filing" or "exam study plan")…'
+              : 'Search tasks, goals, notes, documents, projects, skills, and transactions…'
+          }
           aria-label="Search workspace"
           className="border-0 bg-transparent px-1 shadow-none focus-visible:outline-none"
         />
@@ -145,17 +192,46 @@ export function GlobalSearchDialog({
         </Button>
       </div>
 
-      <div className="flex items-center justify-between border-b border-border/60 bg-surface-sunken/60 px-4 py-2 text-[0.75rem] text-text-secondary">
-        <label className="inline-flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            checked={includeArchived}
-            onChange={(e) => setIncludeArchived(e.target.checked)}
-            className="h-3.5 w-3.5 accent-primary"
-          />
-          <span>Include archived notes &amp; goals</span>
-        </label>
-        <span className="hidden sm:inline">↑↓ to navigate · Enter to open · Esc to close</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-surface-sunken/60 px-4 py-2 text-[0.75rem] text-text-secondary">
+        <div className="flex items-center gap-3">
+          <div role="group" aria-label="Search mode" className="inline-flex rounded-[8px] border border-border bg-surface p-0.5">
+            <button
+              type="button"
+              onClick={() => setMode('keyword')}
+              className={cn(
+                'cursor-pointer rounded-[6px] px-2 py-0.5 text-[0.75rem] font-medium transition-colors',
+                mode === 'keyword'
+                  ? 'bg-primary-soft text-primary'
+                  : 'text-text-secondary hover:text-text-primary',
+              )}
+            >
+              Keyword
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('semantic')}
+              className={cn(
+                'inline-flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-0.5 text-[0.75rem] font-medium transition-colors',
+                mode === 'semantic'
+                  ? 'bg-accent-ai-soft text-accent-ai'
+                  : 'text-text-secondary hover:text-text-primary',
+              )}
+            >
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Smart Match
+            </button>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={includeArchived}
+              onChange={(e) => setIncludeArchived(e.target.checked)}
+              className="h-3.5 w-3.5 accent-primary"
+            />
+            <span>Include archived</span>
+          </label>
+        </div>
+        <span className="hidden sm:inline">↑↓ · Enter · Esc</span>
       </div>
 
       <div className="max-h-[55vh] overflow-y-auto p-2" role="listbox" aria-label="Search results">
@@ -165,11 +241,13 @@ export function GlobalSearchDialog({
           <p className="px-3 py-6 text-center text-[0.875rem] text-danger">{error}</p>
         ) : query.trim().length === 0 ? (
           <div className="px-3 py-8 text-center text-[0.875rem] text-text-secondary">
-            Type to search across your tasks, goals, Vault notes, and finance transactions.
+            {mode === 'semantic'
+              ? 'Smart Match ranks Notes, Document summaries, Projects, and opted-in Journal entries by conceptual relevance.'
+              : 'Type to search across tasks, goals, notes, documents, projects, skills, and transactions (plus journal if opted in).'}
           </div>
         ) : hits.length === 0 ? (
           <div className="px-3 py-8 text-center text-[0.875rem] text-text-secondary">
-            No matching tasks, goals, notes, or transactions for &ldquo;{query.trim()}&rdquo;.
+            No matching workspace items for &ldquo;{query.trim()}&rdquo;.
           </div>
         ) : (
           <ul className="space-y-1">
@@ -197,6 +275,11 @@ export function GlobalSearchDialog({
                         <Badge variant="default" className="shrink-0">
                           {meta.label}
                         </Badge>
+                        {typeof hit.score === 'number' ? (
+                          <Badge variant="primary" className="shrink-0">
+                            {Math.round(hit.score * 100)}% match
+                          </Badge>
+                        ) : null}
                       </div>
                       {hit.snippet ? (
                         <p className="mt-0.5 truncate text-[0.8125rem] text-text-secondary">

@@ -27,6 +27,7 @@ export default async function GoalDetailPage({
       milestones={detail.milestones}
       linkedTasks={detail.linkedTasks}
       linkedHabits={detail.linkedHabits}
+      availableSkills={detail.availableSkills}
       progress={detail.progress}
     />
   );

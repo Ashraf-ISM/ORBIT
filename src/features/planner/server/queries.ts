@@ -227,9 +227,13 @@ export async function listEventsInRange(
   displayTimezone: string,
 ): Promise<ExpandedCalendarOccurrence[]> {
   const supabase = await createSupabaseServerClient();
-  const [{ data: events }, { data: exceptions }] = await Promise.all([
+  const [{ data: events }, { data: exceptions }, { data: interviews }] = await Promise.all([
     supabase.from('calendar_events').select('*'),
     supabase.from('calendar_event_exceptions').select('*'),
+    supabase
+      .from('interview_records')
+      .select('id, company, role_title, stage, next_step_at')
+      .not('next_step_at', 'is', null),
   ]);
 
   const typedEvents: CalendarEventLike[] = (events ?? []).map((e) => ({
@@ -237,7 +241,51 @@ export async function listEventsInRange(
     recurrence: (e.recurrence as RecurrenceRule | null) ?? null,
   }));
 
-  return expandCalendarEvents(typedEvents, exceptions ?? [], rangeStartYmd, rangeEndYmd, displayTimezone);
+  const expanded = expandCalendarEvents(
+    typedEvents,
+    exceptions ?? [],
+    rangeStartYmd,
+    rangeEndYmd,
+    displayTimezone,
+  );
+
+  // Union interview next steps onto the calendar without polymorphic FK (schema §5.3, CAR-04).
+  for (const iv of interviews ?? []) {
+    if (!iv.next_step_at) continue;
+    const startDt = new Date(iv.next_step_at);
+    if (Number.isNaN(startDt.getTime())) continue;
+    const localYmd = new Intl.DateTimeFormat('en-CA', {
+      timeZone: displayTimezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(startDt);
+    if (localYmd < rangeStartYmd || localYmd > rangeEndYmd) continue;
+    const endDt = new Date(startDt.getTime() + 60 * 60 * 1000);
+    expanded.push({
+      occurrenceKey: `interview:${iv.id}:${iv.next_step_at}`,
+      eventId: iv.id,
+      originalStart: startDt.toISOString(),
+      title: `Interview: ${iv.company} — ${iv.role_title}`,
+      description: `Stage: ${iv.stage}`,
+      location: '',
+      allDay: false,
+      startDate: localYmd,
+      endDate: localYmd,
+      startAt: startDt.toISOString(),
+      endAt: endDt.toISOString(),
+      color: 'chart-3',
+      isRecurring: false,
+      isException: false,
+    });
+  }
+
+  expanded.sort((a, b) => {
+    if (a.startDate !== b.startDate) return a.startDate < b.startDate ? -1 : 1;
+    return (a.startAt ?? '').localeCompare(b.startAt ?? '');
+  });
+
+  return expanded;
 }
 
 export async function listTasksInDateRange(rangeStartYmd: string, rangeEndYmd: string): Promise<TaskRow[]> {

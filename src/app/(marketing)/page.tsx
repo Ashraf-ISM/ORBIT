@@ -52,6 +52,12 @@ export default function LandingPage() {
           </Link>
           <nav aria-label="Public" className="flex items-center gap-2 sm:gap-4">
             <Link
+              href="/pricing"
+              className="text-[0.875rem] font-medium text-text-secondary hover:text-text-primary"
+            >
+              Pricing
+            </Link>
+            <Link
               href="/design-system"
               className="hidden text-[0.875rem] font-medium text-text-secondary hover:text-text-primary sm:inline"
             >
@@ -76,7 +82,7 @@ export default function LandingPage() {
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <section className="mx-auto max-w-6xl px-4 pt-16 pb-14 sm:px-6 lg:pt-24">
           <div className="max-w-3xl space-y-6">
-            <Badge variant="primary">Phase 1 Foundation · Built for Privacy &amp; Precision</Badge>
+            <Badge variant="primary">Privacy-First Personal Operating System</Badge>
             <h1 className="text-[2.25rem] font-semibold leading-[1.12] tracking-tight text-text-primary sm:text-[3rem]">
               Your Personal Operating System.
             </h1>
@@ -135,12 +141,21 @@ export default function LandingPage() {
       <footer className="border-t border-border bg-surface py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-[0.8125rem] text-text-secondary sm:px-6">
           <span>© {new Date().getFullYear()} ORBIT. Independent commercial software product.</span>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/pricing" className="hover:text-text-primary">
+              Pricing
+            </Link>
             <Link href="/privacy" className="hover:text-text-primary">
               Privacy Policy
             </Link>
             <Link href="/terms" className="hover:text-text-primary">
               Terms of Service
+            </Link>
+            <Link href="/refund-policy" className="hover:text-text-primary">
+              Refund Policy
+            </Link>
+            <Link href="/contact" className="hover:text-text-primary">
+              Contact
             </Link>
             <Link href="/design-system" className="hover:text-text-primary">
               Design System

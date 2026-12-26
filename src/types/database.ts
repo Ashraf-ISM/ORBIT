@@ -1,5 +1,5 @@
 /**
- * Strict TypeScript schema matching migrations 0001–0008.
+ * Strict TypeScript schema matching migrations 0001–0014.
  * Regenerate against linked Supabase project via `npm run db:types` after applying migrations.
  */
 export type Json =
@@ -44,6 +44,65 @@ export type PaymentMethod =
   | 'other';
 export type RecurrenceFreq = 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type TransactionSource = 'manual' | 'import' | 'recurring' | 'ai';
+
+// Phase 4 Documents, Career & Journal enums
+export type DocumentKind = 'general' | 'resume' | 'certificate' | 'receipt' | 'contract' | 'other';
+export type DocumentStatus = 'pending_upload' | 'ready' | 'failed';
+export type ExportJobStatus = 'pending' | 'processing' | 'ready' | 'failed';
+export type SkillCategory = 'technical' | 'soft' | 'language' | 'domain' | 'tool' | 'other';
+export type ProjectStatus = 'planned' | 'active' | 'on_hold' | 'completed' | 'cancelled';
+export type ProjectProgressMode = 'milestones' | 'tasks' | 'manual';
+export type InterviewStage =
+  | 'applied'
+  | 'screening'
+  | 'interviewing'
+  | 'offer'
+  | 'rejected'
+  | 'withdrawn'
+  | 'accepted';
+export type MoodLevel = 'low' | 'uneasy' | 'steady' | 'good' | 'energized';
+
+// Phase 8 Growth & Expansion enums
+export type FeedbackCategory = 'bug' | 'feature_idea' | 'ux' | 'performance' | 'praise' | 'other';
+export type FeedbackModule =
+  | 'general'
+  | 'dashboard'
+  | 'finance'
+  | 'planner'
+  | 'growth'
+  | 'vault'
+  | 'career'
+  | 'journal'
+  | 'ai'
+  | 'billing'
+  | 'mobile';
+export type FeedbackStatus = 'received' | 'planned' | 'shipped' | 'closed';
+export type AutomationTriggerType =
+  | 'large_expense'
+  | 'budget_threshold'
+  | 'missed_habit_nudge'
+  | 'certification_expiring'
+  | 'upcoming_bill_task';
+export type AutomationActionType = 'create_notification' | 'create_task';
+export type AutomationRunStatus = 'triggered' | 'skipped' | 'failed';
+
+// Phase 5 ORBIT AI enums
+export type AiProposalStatus =
+  | 'pending'
+  | 'executing'
+  | 'confirmed'
+  | 'rejected'
+  | 'expired'
+  | 'failed';
+export type AiMessageRole = 'user' | 'assistant' | 'tool';
+export type AiInsightPeriod = 'week' | 'month';
+export type AiProposalToolName =
+  | 'propose_transaction'
+  | 'propose_tasks'
+  | 'propose_event'
+  | 'propose_note'
+  | 'propose_budget_adjustment'
+  | 'propose_habit_log';
 
 export interface Database {
   public: {
@@ -172,6 +231,24 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      plan_prices: {
+        Row: {
+          id: string;
+          plan_id: PlanId;
+          interval: 'month' | 'year';
+          currency: string;
+          amount: string;
+          tax_inclusive: boolean;
+          provider: 'razorpay' | 'stripe';
+          provider_plan_id: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       plan_features: {
         Row: {
           plan_id: PlanId;
@@ -199,12 +276,92 @@ export interface Database {
           current_period_end: string | null;
           cancel_at_period_end: boolean;
           cancelled_at: string | null;
+          authenticated_at: string | null;
+          pending_plan_change_price_id: string | null;
+          metadata: Json;
           last_provider_event_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          anonymized_user_hash?: string | null;
+          plan_id: PlanId;
+          status?: SubscriptionStatus;
+          provider: 'razorpay' | 'stripe' | 'manual';
+          provider_customer_id?: string | null;
+          provider_subscription_id?: string | null;
+          price_id?: string | null;
+          current_period_start?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          cancelled_at?: string | null;
+          authenticated_at?: string | null;
+          pending_plan_change_price_id?: string | null;
+          metadata?: Json;
+          last_provider_event_at?: string | null;
+        };
+        Update: {
+          plan_id?: PlanId;
+          status?: SubscriptionStatus;
+          provider_customer_id?: string | null;
+          provider_subscription_id?: string | null;
+          price_id?: string | null;
+          current_period_start?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          cancelled_at?: string | null;
+          authenticated_at?: string | null;
+          pending_plan_change_price_id?: string | null;
+          metadata?: Json;
+          last_provider_event_at?: string | null;
+        };
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          anonymized_user_hash: string | null;
+          subscription_id: string | null;
+          provider: 'razorpay' | 'stripe';
+          provider_payment_id: string;
+          amount: string;
+          currency: string;
+          status: 'captured' | 'failed' | 'refunded';
+          paid_at: string | null;
+          provider_invoice_id: string | null;
           created_at: string;
           updated_at: string;
         };
         Insert: never;
         Update: never;
+        Relationships: [];
+      };
+      billing_events: {
+        Row: {
+          id: string;
+          provider: 'razorpay' | 'stripe';
+          provider_event_id: string;
+          event_type: string;
+          payload: Json;
+          received_at: string;
+          processed_at: string | null;
+          error: string | null;
+        };
+        Insert: {
+          provider: 'razorpay' | 'stripe';
+          provider_event_id: string;
+          event_type: string;
+          payload: Json;
+          processed_at?: string | null;
+          error?: string | null;
+        };
+        Update: {
+          processed_at?: string | null;
+          error?: string | null;
+        };
         Relationships: [];
       };
       usage_records: {
@@ -1314,6 +1471,718 @@ export interface Database {
         };
         Relationships: [];
       };
+
+      // ---------------------------------------------------------------------
+      // Phase 4 — Vault Documents & Storage (0009_documents_and_storage.sql)
+      // ---------------------------------------------------------------------
+      document_folders: {
+        Row: {
+          id: string;
+          user_id: string;
+          parent_id: string | null;
+          name: string;
+          sort_key: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          parent_id?: string | null;
+          name: string;
+          sort_key?: string;
+        };
+        Update: {
+          parent_id?: string | null;
+          name?: string;
+          sort_key?: string;
+        };
+        Relationships: [];
+      };
+      documents: {
+        Row: {
+          id: string;
+          user_id: string;
+          folder_id: string | null;
+          name: string;
+          kind: DocumentKind;
+          storage_bucket: string;
+          storage_path: string;
+          mime_type: string;
+          size_bytes: number;
+          sha256: string | null;
+          status: DocumentStatus;
+          tags: string[];
+          extracted_text: string | null;
+          ai_summary: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          folder_id?: string | null;
+          name: string;
+          kind?: DocumentKind;
+          storage_bucket?: string;
+          storage_path: string;
+          mime_type: string;
+          size_bytes: number;
+          sha256?: string | null;
+          status?: DocumentStatus;
+          tags?: string[];
+          extracted_text?: string | null;
+          ai_summary?: string | null;
+        };
+        Update: {
+          folder_id?: string | null;
+          name?: string;
+          kind?: DocumentKind;
+          mime_type?: string;
+          size_bytes?: number;
+          sha256?: string | null;
+          status?: DocumentStatus;
+          tags?: string[];
+          extracted_text?: string | null;
+          ai_summary?: string | null;
+        };
+        Relationships: [];
+      };
+      transaction_attachments: {
+        Row: {
+          id: string;
+          user_id: string;
+          transaction_id: string;
+          document_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          transaction_id: string;
+          document_id: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      export_jobs: {
+        Row: {
+          id: string;
+          user_id: string;
+          status: ExportJobStatus;
+          storage_path: string | null;
+          file_size_bytes: number | null;
+          expires_at: string;
+          error_code: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          status?: ExportJobStatus;
+          storage_path?: string | null;
+          file_size_bytes?: number | null;
+          expires_at?: string;
+          error_code?: string | null;
+        };
+        Update: {
+          status?: ExportJobStatus;
+          storage_path?: string | null;
+          file_size_bytes?: number | null;
+          expires_at?: string;
+          error_code?: string | null;
+        };
+        Relationships: [];
+      };
+
+      // ---------------------------------------------------------------------
+      // Phase 4 — Career & Skills (0010_career.sql)
+      // ---------------------------------------------------------------------
+      skills: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          category: SkillCategory;
+          current_level: number;
+          target_level: number;
+          notes_md: string;
+          last_practiced_on: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          category?: SkillCategory;
+          current_level?: number;
+          target_level?: number;
+          notes_md?: string;
+        };
+        Update: {
+          name?: string;
+          category?: SkillCategory;
+          current_level?: number;
+          target_level?: number;
+          notes_md?: string;
+        };
+        Relationships: [];
+      };
+      skill_logs: {
+        Row: {
+          id: string;
+          user_id: string;
+          skill_id: string;
+          practiced_on: string;
+          minutes: number;
+          note: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          skill_id: string;
+          practiced_on?: string;
+          minutes?: number;
+          note?: string;
+        };
+        Update: {
+          practiced_on?: string;
+          minutes?: number;
+          note?: string;
+        };
+        Relationships: [];
+      };
+      projects: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description_md: string;
+          status: ProjectStatus;
+          start_date: string | null;
+          target_date: string | null;
+          completed_on: string | null;
+          progress_mode: ProjectProgressMode;
+          manual_progress: number;
+          is_portfolio: boolean;
+          portfolio_url: string | null;
+          repository_url: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          description_md?: string;
+          status?: ProjectStatus;
+          start_date?: string | null;
+          target_date?: string | null;
+          completed_on?: string | null;
+          progress_mode?: ProjectProgressMode;
+          manual_progress?: number;
+          is_portfolio?: boolean;
+          portfolio_url?: string | null;
+          repository_url?: string | null;
+        };
+        Update: {
+          name?: string;
+          description_md?: string;
+          status?: ProjectStatus;
+          start_date?: string | null;
+          target_date?: string | null;
+          completed_on?: string | null;
+          progress_mode?: ProjectProgressMode;
+          manual_progress?: number;
+          is_portfolio?: boolean;
+          portfolio_url?: string | null;
+          repository_url?: string | null;
+        };
+        Relationships: [];
+      };
+      project_milestones: {
+        Row: {
+          id: string;
+          user_id: string;
+          project_id: string;
+          title: string;
+          due_date: string | null;
+          completed_at: string | null;
+          sort_key: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          project_id: string;
+          title: string;
+          due_date?: string | null;
+          completed_at?: string | null;
+          sort_key?: string;
+        };
+        Update: {
+          title?: string;
+          due_date?: string | null;
+          completed_at?: string | null;
+          sort_key?: string;
+        };
+        Relationships: [];
+      };
+      project_skills: {
+        Row: {
+          user_id: string;
+          project_id: string;
+          skill_id: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          project_id: string;
+          skill_id: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      project_attachments: {
+        Row: {
+          id: string;
+          user_id: string;
+          project_id: string;
+          document_id: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          project_id: string;
+          document_id: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      certifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          issuer: string;
+          issued_on: string;
+          expires_on: string | null;
+          credential_id: string | null;
+          credential_url: string | null;
+          document_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          issuer: string;
+          issued_on: string;
+          expires_on?: string | null;
+          credential_id?: string | null;
+          credential_url?: string | null;
+          document_id?: string | null;
+        };
+        Update: {
+          name?: string;
+          issuer?: string;
+          issued_on?: string;
+          expires_on?: string | null;
+          credential_id?: string | null;
+          credential_url?: string | null;
+          document_id?: string | null;
+        };
+        Relationships: [];
+      };
+      interview_records: {
+        Row: {
+          id: string;
+          user_id: string;
+          company: string;
+          role_title: string;
+          stage: InterviewStage;
+          applied_on: string;
+          next_step_at: string | null;
+          job_url: string | null;
+          notes_md: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          company: string;
+          role_title: string;
+          stage?: InterviewStage;
+          applied_on?: string;
+          next_step_at?: string | null;
+          job_url?: string | null;
+          notes_md?: string;
+        };
+        Update: {
+          company?: string;
+          role_title?: string;
+          stage?: InterviewStage;
+          applied_on?: string;
+          next_step_at?: string | null;
+          job_url?: string | null;
+          notes_md?: string;
+        };
+        Relationships: [];
+      };
+
+      // ---------------------------------------------------------------------
+      // Phase 4 — Private Journal (0011_journal.sql)
+      // ---------------------------------------------------------------------
+      journal_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          entry_date: string;
+          title: string;
+          content_md: string;
+          mood: MoodLevel | null;
+          tags: string[];
+          is_favorite: boolean;
+          revision: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          entry_date?: string;
+          title?: string;
+          content_md?: string;
+          mood?: MoodLevel | null;
+          tags?: string[];
+          is_favorite?: boolean;
+          revision?: number;
+        };
+        Update: {
+          entry_date?: string;
+          title?: string;
+          content_md?: string;
+          mood?: MoodLevel | null;
+          tags?: string[];
+          is_favorite?: boolean;
+          revision?: number;
+        };
+        Relationships: [];
+      };
+
+      // ---------------------------------------------------------------------
+      // Phase 5 — ORBIT AI (0012_ai.sql)
+      // ---------------------------------------------------------------------
+      ai_conversations: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          title?: string;
+          archived_at?: string | null;
+        };
+        Update: {
+          title?: string;
+          archived_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      ai_messages: {
+        Row: {
+          id: string;
+          user_id: string;
+          conversation_id: string;
+          role: AiMessageRole;
+          content: string;
+          tool_calls: Json | null;
+          model: string | null;
+          prompt_version: string | null;
+          input_tokens: number | null;
+          output_tokens: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          conversation_id: string;
+          role: AiMessageRole;
+          content?: string;
+          tool_calls?: Json | null;
+          model?: string | null;
+          prompt_version?: string | null;
+          input_tokens?: number | null;
+          output_tokens?: number | null;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      ai_action_proposals: {
+        Row: {
+          id: string;
+          user_id: string;
+          conversation_id: string | null;
+          tool_name: AiProposalToolName;
+          payload: Json;
+          preview: Json;
+          status: AiProposalStatus;
+          expires_at: string;
+          decided_at: string | null;
+          result_table: string | null;
+          result_id: string | null;
+          error_code: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          conversation_id?: string | null;
+          tool_name: AiProposalToolName;
+          payload: Json;
+          preview?: Json;
+          status?: 'pending';
+          expires_at?: string;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      ai_insights: {
+        Row: {
+          id: string;
+          user_id: string;
+          period: AiInsightPeriod;
+          period_start: string;
+          content_md: string;
+          model: string;
+          data_scopes: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          period: AiInsightPeriod;
+          period_start: string;
+          content_md: string;
+          model: string;
+          data_scopes?: string[];
+        };
+        Update: {
+          content_md?: string;
+          model?: string;
+          data_scopes?: string[];
+        };
+        Relationships: [];
+      };
+      ai_usage_logs: {
+        Row: {
+          id: number;
+          user_id: string;
+          feature_key: string;
+          model: string;
+          prompt_version: string;
+          input_tokens: number;
+          output_tokens: number;
+          tool_calls_count: number;
+          latency_ms: number;
+          status: 'ok' | 'error' | 'refused' | 'rate_limited';
+          created_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          feature_key: string;
+          model: string;
+          prompt_version: string;
+          input_tokens?: number;
+          output_tokens?: number;
+          tool_calls_count?: number;
+          latency_ms?: number;
+          status: 'ok' | 'error' | 'refused' | 'rate_limited';
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      ai_memories: {
+        Row: {
+          id: string;
+          user_id: string;
+          content: string;
+          source_message_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          content: string;
+          source_message_id?: string | null;
+        };
+        Update: {
+          content?: string;
+        };
+        Relationships: [];
+      };
+      user_feedback: {
+        Row: {
+          id: string;
+          user_id: string;
+          category: FeedbackCategory;
+          module: FeedbackModule;
+          rating: number | null;
+          title: string;
+          details: string;
+          status: FeedbackStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          category: FeedbackCategory;
+          module?: FeedbackModule;
+          rating?: number | null;
+          title: string;
+          details?: string;
+        };
+        Update: {
+          status?: FeedbackStatus;
+        };
+        Relationships: [];
+      };
+      fx_rates: {
+        Row: {
+          id: string;
+          user_id: string;
+          base_currency: string;
+          quote_currency: string;
+          rate: string;
+          effective_date: string;
+          source_note: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          base_currency: string;
+          quote_currency: string;
+          rate: string;
+          effective_date?: string;
+          source_note?: string;
+        };
+        Update: {
+          rate?: string;
+          effective_date?: string;
+          source_note?: string;
+        };
+        Relationships: [];
+      };
+      automation_rules: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          trigger_type: AutomationTriggerType;
+          config: Json;
+          action_type: AutomationActionType;
+          action_config: Json;
+          is_enabled: boolean;
+          last_run_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          trigger_type: AutomationTriggerType;
+          config?: Json;
+          action_type: AutomationActionType;
+          action_config?: Json;
+          is_enabled?: boolean;
+          last_run_at?: string | null;
+        };
+        Update: {
+          name?: string;
+          config?: Json;
+          action_type?: AutomationActionType;
+          action_config?: Json;
+          is_enabled?: boolean;
+          last_run_at?: string | null;
+        };
+        Relationships: [];
+      };
+      automation_runs: {
+        Row: {
+          id: string;
+          user_id: string;
+          rule_id: string;
+          dedupe_key: string;
+          status: AutomationRunStatus;
+          summary: string;
+          created_entity_type: 'notification' | 'task' | null;
+          created_entity_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          rule_id: string;
+          dedupe_key: string;
+          status: AutomationRunStatus;
+          summary?: string;
+          created_entity_type?: 'notification' | 'task' | null;
+          created_entity_id?: string | null;
+        };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      calendar_feed_tokens: {
+        Row: {
+          id: string;
+          user_id: string;
+          token_hash: string;
+          include_tasks: boolean;
+          include_interviews: boolean;
+          is_enabled: boolean;
+          last_accessed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          token_hash: string;
+          include_tasks?: boolean;
+          include_interviews?: boolean;
+          is_enabled?: boolean;
+          last_accessed_at?: string | null;
+        };
+        Update: {
+          token_hash?: string;
+          include_tasks?: boolean;
+          include_interviews?: boolean;
+          is_enabled?: boolean;
+          last_accessed_at?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       account_balances: {
@@ -1398,13 +2267,28 @@ export interface Database {
           p_limit?: number;
         };
         Returns: Array<{
-          entity_type: 'task' | 'goal' | 'note' | 'transaction';
+          entity_type:
+          | 'task'
+          | 'goal'
+          | 'note'
+          | 'transaction'
+          | 'document'
+          | 'project'
+          | 'skill'
+          | 'journal';
           entity_id: string;
           title: string;
           snippet: string;
           href: string;
           rank: number;
           updated_at: string;
+        }>;
+      };
+      user_storage_usage: {
+        Args: Record<string, never>;
+        Returns: Array<{
+          used_bytes: number;
+          ready_count: number;
         }>;
       };
       finance_period_summary: {
@@ -1541,6 +2425,85 @@ export interface Database {
         };
         Returns: number;
       };
+      claim_ai_proposal: {
+        Args: {
+          p_proposal_id: string;
+        };
+        Returns: Array<{
+          claim_state: string;
+          proposal_id: string;
+          tool_name: string | null;
+          payload: Json | null;
+          result_table: string | null;
+          result_id: string | null;
+        }>;
+      };
+      finalize_ai_proposal: {
+        Args: {
+          p_proposal_id: string;
+          p_status: AiProposalStatus;
+          p_result_table?: string | null;
+          p_result_id?: string | null;
+          p_error_code?: string | null;
+        };
+        Returns: boolean;
+      };
+      reject_ai_proposal: {
+        Args: {
+          p_proposal_id: string;
+        };
+        Returns: boolean;
+      };
+      clear_document_ai_data: {
+        Args: {
+          p_document_id: string;
+        };
+        Returns: boolean;
+      };
+      delete_all_ai_data: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      internal_apply_billing_event: {
+        Args: {
+          p_provider: string;
+          p_provider_event_id: string;
+          p_event_type: string;
+          p_event_occurred_at: string;
+          p_raw_payload: Json;
+          p_provider_subscription_id?: string | null;
+          p_new_status?: SubscriptionStatus | null;
+          p_period_start?: string | null;
+          p_period_end?: string | null;
+          p_cancel_at_period_end?: boolean | null;
+          p_mark_authenticated?: boolean;
+          p_provider_payment_id?: string | null;
+          p_payment_amount?: string | null;
+          p_payment_currency?: string | null;
+          p_payment_status?: 'captured' | 'failed' | 'refunded' | null;
+          p_paid_at?: string | null;
+          p_provider_invoice_id?: string | null;
+          p_revoke_on_full_refund?: boolean;
+        };
+        Returns: Array<{
+          outcome: string;
+          subscription_id: string | null;
+          payment_id: string | null;
+        }>;
+      };
+      internal_expire_stale_subscriptions: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      emit_automation_notification: {
+        Args: {
+          p_rule_id: string;
+          p_title: string;
+          p_body: string;
+          p_link_path?: string | null;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       theme_pref: ThemePref;
@@ -1556,6 +2519,13 @@ export interface Database {
       payment_method: PaymentMethod;
       recurrence_freq: RecurrenceFreq;
       transaction_source: TransactionSource;
+      skill_category: SkillCategory;
+      project_status: ProjectStatus;
+      interview_stage: InterviewStage;
+      mood_level: MoodLevel;
+      ai_proposal_status: AiProposalStatus;
+      ai_message_role: AiMessageRole;
+      ai_insight_period: AiInsightPeriod;
     };
     CompositeTypes: Record<string, never>;
   };

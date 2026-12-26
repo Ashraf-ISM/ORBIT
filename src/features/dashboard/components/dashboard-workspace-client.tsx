@@ -6,12 +6,14 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowDown,
   ArrowUp,
+  Briefcase,
   Calendar,
   Check,
   CheckCircle2,
   FileText,
   Flame,
   Lightbulb,
+  NotebookPen,
   Plus,
   RotateCcw,
   SlidersHorizontal,
@@ -72,6 +74,27 @@ export interface DashboardWorkspaceProps {
     upcomingPayments: UpcomingPaymentItem[];
     savingsGoalsCount: number;
   };
+  career: {
+    skillsCount: number;
+    practiceMinutes30d: number;
+    activeProjects: Array<{ id: string; name: string; percent: number }>;
+    activeInterviewsCount: number;
+    expiringCertsCount: number;
+  };
+  recentJournal: Array<{
+    id: string;
+    entry_date: string;
+    title: string;
+    mood: string | null;
+    is_favorite: boolean;
+    updated_at: string;
+  }>;
+  hideJournalPreviews: boolean;
+  latestAiInsight?: {
+    period: 'week' | 'month';
+    periodStart: string;
+    excerpt: string;
+  } | null;
 }
 
 export function DashboardWorkspaceClient({
@@ -87,6 +110,10 @@ export function DashboardWorkspaceClient({
   recentNotes,
   weeklyInsights,
   finance,
+  career,
+  recentJournal,
+  hideJournalPreviews,
+  latestAiInsight,
 }: DashboardWorkspaceProps) {
   const router = useRouter();
   const [layout, setLayout] = React.useState(initialLayout);
@@ -465,13 +492,34 @@ export function DashboardWorkspaceClient({
         return (
           <Card key={id}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lightbulb className="h-4 w-4 text-warning" aria-hidden="true" />
-                Weekly Insights
-              </CardTitle>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4 text-warning" aria-hidden="true" />
+                  Weekly Insights
+                </CardTitle>
+                <Link
+                  href="/ai"
+                  className="text-[0.8125rem] font-medium text-accent-ai hover:underline"
+                >
+                  Ask ORBIT AI →
+                </Link>
+              </div>
               <CardDescription>Computed transparently from your recorded workspace activity.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2.5">
+              {latestAiInsight ? (
+                <Link
+                  href="/ai"
+                  className="block rounded-[10px] border border-accent-ai/30 bg-accent-ai-soft/40 p-3 transition-colors hover:border-accent-ai/50"
+                >
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-wide text-accent-ai">
+                    AI {latestAiInsight.period}ly review · {latestAiInsight.periodStart}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[0.8125rem] text-text-secondary">
+                    {latestAiInsight.excerpt}
+                  </p>
+                </Link>
+              ) : null}
               {weeklyInsights.length === 0 ? (
                 <p className="text-[0.875rem] text-text-secondary">
                   Not enough activity yet to compute weekly insights. Complete a task, log a habit, or
@@ -607,6 +655,125 @@ export function DashboardWorkspaceClient({
                     </Link>
                   </div>
                 </>
+              )}
+            </CardContent>
+          </Card>
+        );
+      }
+
+      case 'career_progress': {
+        return (
+          <Card key={id}>
+            <CardHeader>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2">
+                  <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
+                  Career Development
+                </CardTitle>
+                <Link
+                  href="/career"
+                  className="text-[0.8125rem] font-medium text-primary hover:underline"
+                >
+                  Open Career →
+                </Link>
+              </div>
+              <CardDescription>
+                {career.skillsCount} skills ({career.practiceMinutes30d}m in 30d) ·{' '}
+                {career.activeInterviewsCount} active interviews
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {career.expiringCertsCount > 0 ? (
+                <div className="rounded-[10px] border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+                  {career.expiringCertsCount} certification
+                  {career.expiringCertsCount === 1 ? '' : 's'} need renewal attention.
+                </div>
+              ) : null}
+              {career.activeProjects.length === 0 ? (
+                <p className="text-[0.875rem] text-text-secondary">
+                  Track skills, portfolio projects, certifications, and interviews in{' '}
+                  <Link href="/career" className="font-medium text-primary hover:underline">
+                    Career &amp; Skills
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <ul className="space-y-2.5">
+                  {career.activeProjects.map((p) => (
+                    <li key={p.id}>
+                      <Link
+                        href={`/career/projects/${p.id}`}
+                        className="block rounded-[10px] border border-border p-2.5 transition-colors hover:bg-surface-sunken/60"
+                      >
+                        <div className="flex items-center justify-between text-[0.8125rem]">
+                          <span className="font-medium text-text-primary">{p.name}</span>
+                          <span className="tabular-nums text-text-secondary">{p.percent}%</span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken">
+                          <div
+                            className="h-full rounded-full bg-primary"
+                            style={{ width: `${p.percent}%` }}
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        );
+      }
+
+      case 'recent_journal': {
+        return (
+          <Card key={id}>
+            <CardHeader>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2">
+                  <NotebookPen className="h-4 w-4 text-primary" aria-hidden="true" />
+                  Recent Journal Entries
+                </CardTitle>
+                <Link
+                  href="/journal"
+                  className="text-[0.8125rem] font-medium text-primary hover:underline"
+                >
+                  Open Journal →
+                </Link>
+              </div>
+              <CardDescription>
+                Private reflections — content excerpts are never shown on the dashboard.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {recentJournal.length === 0 ? (
+                <p className="text-[0.875rem] text-text-secondary">
+                  No journal entries yet.{' '}
+                  <Link href="/journal" className="font-medium text-primary hover:underline">
+                    Write today&apos;s reflection
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <ul className="divide-y divide-border/70">
+                  {recentJournal.map((entry) => (
+                    <li key={entry.id} className="py-2 first:pt-0 last:pb-0">
+                      <Link
+                        href={`/journal/${entry.id}`}
+                        className="flex items-center justify-between gap-2 text-[0.875rem] hover:text-primary"
+                      >
+                        <span className="truncate font-medium text-text-primary">
+                          {hideJournalPreviews
+                            ? `Private entry (${entry.entry_date})`
+                            : entry.title.trim() || `Entry for ${entry.entry_date}`}
+                        </span>
+                        <span className="shrink-0 text-xs tabular-nums text-text-tertiary">
+                          {entry.entry_date}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               )}
             </CardContent>
           </Card>

@@ -114,6 +114,10 @@ export const SETTINGS_NAV_ITEMS = [
   { id: 'appearance', label: 'Appearance', href: '/settings/appearance' },
   { id: 'notifications', label: 'Notifications', href: '/settings/notifications' },
   { id: 'privacy', label: 'Privacy & AI', href: '/settings/privacy' },
+  { id: 'automations', label: 'Automations', href: '/settings/automations' },
+  { id: 'integrations', label: 'Integrations & FX', href: '/settings/integrations' },
+  { id: 'billing', label: 'Billing', href: '/settings/billing' },
+  { id: 'feedback', label: 'Feedback', href: '/settings/feedback' },
   { id: 'security', label: 'Security', href: '/settings/security' },
   { id: 'data', label: 'Data & Account', href: '/settings/data' },
 ] as const;
@@ -150,4 +154,17 @@ export const FINANCE_SUB_NAV = [
   { id: 'categories', label: 'Categories', href: '/finance/categories', exact: false },
   { id: 'import', label: 'Import', href: '/finance/import', exact: false },
   { id: 'analytics', label: 'Analytics', href: '/finance/analytics', exact: false },
+] as const;
+
+export const CAREER_SUB_NAV = [
+  { id: 'overview', label: 'Overview', href: '/career', exact: true },
+  { id: 'skills', label: 'Skills', href: '/career/skills', exact: false },
+  { id: 'projects', label: 'Projects', href: '/career/projects', exact: false },
+  { id: 'certifications', label: 'Certifications', href: '/career/certifications', exact: false },
+  { id: 'interviews', label: 'Interviews', href: '/career/interviews', exact: false },
+] as const;
+
+export const JOURNAL_SUB_NAV = [
+  { id: 'entries', label: 'Entries', href: '/journal', exact: true },
+  { id: 'calendar', label: 'Calendar', href: '/journal/calendar', exact: false },
 ] as const;

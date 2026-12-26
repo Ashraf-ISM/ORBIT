@@ -1,41 +1,50 @@
 import type { NextRequest } from 'next/server';
+import {
+  buildContentSecurityPolicy,
+  generateCspNonce,
+  shouldNoStoreResponse,
+} from '@/lib/security/csp';
 import { updateSupabaseSession } from '@/lib/supabase/proxy';
 
 /**
  * Next.js 16 request proxy (replaces middleware.ts).
- * Refreshes httpOnly BFF Supabase cookies (ADR-03), guards protected routes,
- * and attaches baseline CSP headers.
+ * - Generates a fresh per-request CSP nonce and forwards `x-nonce` + `Content-Security-Policy`
+ *   to Next.js Server Components so hydration scripts receive the nonce automatically.
+ * - Refreshes httpOnly BFF Supabase cookies (ADR-03) and guards protected workspace routes.
+ * - Marks authenticated workspace & API responses `Cache-Control: private, no-store`.
  */
 export async function proxy(request: NextRequest) {
-  const response = await updateSupabaseSession(request);
+  const nonce = generateCspNonce();
+  const isDev = process.env.NODE_ENV !== 'production';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const isHttpsDeployment =
+    !isDev && (request.nextUrl.protocol === 'https:' || siteUrl.startsWith('https://'));
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
-  const connectSources = ["'self'", supabaseUrl].filter(Boolean).join(' ');
+  const csp = buildContentSecurityPolicy({
+    nonce,
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    isDev,
+    upgradeInsecureRequests: isHttpsDeployment,
+  });
 
-  const csp = [
-    "default-src 'self'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    "object-src 'none'",
-    "img-src 'self' data: blob: https:",
-    "font-src 'self' data:",
-    "style-src 'self' 'unsafe-inline'",
-    // Dev HMR needs unsafe-eval; production strips it cleanly.
-    process.env.NODE_ENV === 'production'
-      ? "script-src 'self' 'unsafe-inline'"
-      : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-    `connect-src ${connectSources}`,
-    "worker-src 'self'",
-    "manifest-src 'self'",
-  ].join('; ');
+  const response = await updateSupabaseSession(request, {
+    'x-nonce': nonce,
+    'Content-Security-Policy': csp,
+  });
 
   response.headers.set('Content-Security-Policy', csp);
+
+  if (shouldNoStoreResponse(request.nextUrl.pathname)) {
+    response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+    response.headers.set('Pragma', 'no-cache');
+  }
+
   return response;
 }
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|sw.js|icons/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

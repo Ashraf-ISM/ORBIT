@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckSquare, FileText, Flame, Target, Wallet } from 'lucide-react';
+import { Activity, ArrowLeftRight, Briefcase, CheckSquare, FileText, Flame, Target, Wallet } from 'lucide-react';
 import { requireWorkspaceContext } from '@/lib/auth/session';
 import { getDashboardData } from '@/features/dashboard/server/queries';
+import { getPersonalRetentionDigest } from '@/features/analytics/server/queries';
+import { listUserFxRates } from '@/features/integrations/server/queries';
+import { computeConsolidatedTotals } from '@/features/finance/domain/fx';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatCard } from '@/components/shared/stat-card';
 import { MoneyText } from '@/components/shared/money-text';
@@ -16,8 +19,29 @@ export const metadata: Metadata = {
 
 export default async function AnalyticsPage() {
   const ctx = await requireWorkspaceContext();
-  const data = await getDashboardData(ctx);
+  const [data, retention, fxRates] = await Promise.all([
+    getDashboardData(ctx),
+    getPersonalRetentionDigest(ctx),
+    listUserFxRates(),
+  ]);
   const financeCurrencies = Object.keys(data.finance.netWorthByCurrency);
+  const consolidatedNetWorth =
+    financeCurrencies.length > 1
+      ? computeConsolidatedTotals(
+          financeCurrencies.map((curr) => ({
+            currency: curr,
+            amount: data.finance.netWorthByCurrency[curr] ?? '0.0000',
+          })),
+          ctx.profile.default_currency,
+          fxRates.map((r) => ({
+            baseCurrency: r.base_currency,
+            quoteCurrency: r.quote_currency,
+            rate: r.rate,
+            effectiveDate: r.effective_date,
+            sourceNote: r.source_note,
+          })),
+        )
+      : null;
 
   return (
     <div className="space-y-6">
@@ -162,13 +186,191 @@ export default async function AnalyticsPage() {
               <Link href="/finance/analytics" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
                 Finance Analytics
               </Link>
-              <Link href="/career" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-                Career (Phase 4)
+              <Link href="/career" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+                Career &amp; Skills
+              </Link>
+              <Link href="/journal/calendar" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+                Journal Calendar
               </Link>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
+              Career &amp; Skill Development
+            </CardTitle>
+            <Link
+              href="/career"
+              className="text-[0.8125rem] font-medium text-primary hover:underline"
+            >
+              Open Career →
+            </Link>
+          </div>
+          <CardDescription>
+            Live metrics across your skills, practice logs, portfolio projects, certifications, and interviews.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3.5">
+              <p className="text-xs text-text-tertiary">Practice (30d)</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-text-primary">
+                {data.career.practiceMinutes30d} min
+              </p>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                Across {data.career.skillsCount} tracked skills
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3.5">
+              <p className="text-xs text-text-tertiary">Projects</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-text-primary">
+                {data.career.activeProjects.length} active
+              </p>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {data.career.portfolioProjects.length} portfolio · {data.career.totalProjectsCount} total
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3.5">
+              <p className="text-xs text-text-tertiary">Interviews</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-text-primary">
+                {data.career.activeInterviewsCount} active
+              </p>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {data.career.upcomingInterviews.length} upcoming next steps
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3.5">
+              <p className="text-xs text-text-tertiary">Certifications</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-text-primary">
+                {data.career.certificationsCount}
+              </p>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                {data.career.expiringCerts.length > 0
+                  ? `${data.career.expiringCerts.length} need renewal`
+                  : 'All current'}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {consolidatedNetWorth ? (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2">
+                <ArrowLeftRight className="h-4 w-4 text-primary" aria-hidden="true" />
+                Consolidated Net Worth ({consolidatedNetWorth.targetCurrency})
+              </CardTitle>
+              <Link
+                href="/settings/integrations"
+                className="text-[0.8125rem] font-medium text-primary hover:underline"
+              >
+                Manage FX rates →
+              </Link>
+            </div>
+            <CardDescription>
+              Computed strictly from your documented FX rates (never estimated automatically).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="text-2xl font-semibold text-text-primary">
+              <MoneyText
+                amount={consolidatedNetWorth.convertedTotal}
+                currency={consolidatedNetWorth.targetCurrency}
+              />
+            </div>
+            {consolidatedNetWorth.missingCurrencies.length > 0 ? (
+              <p className="text-xs text-warning">
+                Excluded currencies without a documented rate to {consolidatedNetWorth.targetCurrency}:{' '}
+                {consolidatedNetWorth.missingCurrencies.join(', ')}.
+              </p>
+            ) : (
+              <p className="text-xs text-success">
+                All {financeCurrencies.length} currencies converted using your saved FX rates.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
+              Weekly Rhythm &amp; Momentum
+            </CardTitle>
+            <Badge
+              variant={
+                retention.momentumBand === 'strong'
+                  ? 'success'
+                  : retention.momentumBand === 'steady'
+                    ? 'primary'
+                    : 'default'
+              }
+            >
+              {retention.momentumBand === 'strong'
+                ? 'Strong rhythm'
+                : retention.momentumBand === 'steady'
+                  ? 'Steady rhythm'
+                  : 'Building rhythm'}
+            </Badge>
+          </div>
+          <CardDescription>
+            Non-punitive engagement summary across your active workspace modules.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3">
+              <p className="text-xs text-text-tertiary">Active Days (7d)</p>
+              <p className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
+                {retention.activeDaysLast7d} / 7 ({retention.weeklyConsistencyPct}%)
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3">
+              <p className="text-xs text-text-tertiary">Active Days (30d)</p>
+              <p className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
+                {retention.activeDaysLast30d} days
+              </p>
+            </div>
+            <div className="rounded-[10px] border border-border bg-surface-sunken/40 p-3">
+              <p className="text-xs text-text-tertiary">Active Modules (30d)</p>
+              <p className="mt-1 text-lg font-semibold tabular-nums text-text-primary">
+                {retention.activeModuleCount} / 4 core modules
+              </p>
+            </div>
+          </div>
+
+          {retention.nudges.length > 0 ? (
+            <div className="grid gap-3 md:grid-cols-3">
+              {retention.nudges.map((nudge) => (
+                <div
+                  key={nudge.id}
+                  className="flex flex-col justify-between rounded-[10px] border border-border bg-surface p-3.5"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-text-primary">{nudge.title}</p>
+                    <p className="mt-1 text-xs text-text-secondary">{nudge.description}</p>
+                  </div>
+                  <Link
+                    href={nudge.href}
+                    className="mt-3 text-xs font-medium text-primary hover:underline"
+                  >
+                    {nudge.ctaLabel} →
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
     </div>
   );
 }

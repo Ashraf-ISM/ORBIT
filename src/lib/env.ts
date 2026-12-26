@@ -7,6 +7,9 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional().or(z.literal('')),
   NEXT_PUBLIC_SENTRY_DSN: z.string().url().optional().or(z.literal('')),
   NEXT_PUBLIC_POSTHOG_KEY: z.string().optional().or(z.literal('')),
+  NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().optional().or(z.literal('')),
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().optional().or(z.literal('')),
+  NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED: z.enum(['true', 'false']).optional().or(z.literal('')),
 });
 
 const serverEnvSchema = publicEnvSchema.extend({
@@ -14,8 +17,15 @@ const serverEnvSchema = publicEnvSchema.extend({
   ACCOUNT_DELETION_HMAC_KEY: z.string().min(16).optional().or(z.literal('')),
   CRON_SECRET: z.string().min(16).optional().or(z.literal('')),
   OPENAI_API_KEY: z.string().optional().or(z.literal('')),
+  OPENAI_BASE_URL: z.string().url().optional().or(z.literal('')),
   OPENAI_MODEL_CHAT: z.string().default('gpt-4.1-mini'),
   OPENAI_MODEL_EXTRACT: z.string().default('gpt-4.1-nano'),
+  OPENAI_MODEL_SUMMARIZE: z.string().default('gpt-4.1-mini'),
+  RAZORPAY_KEY_ID: z.string().optional().or(z.literal('')),
+  RAZORPAY_KEY_SECRET: z.string().optional().or(z.literal('')),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional().or(z.literal('')),
+  STRIPE_SECRET_KEY: z.string().optional().or(z.literal('')),
+  STRIPE_WEBHOOK_SECRET: z.string().optional().or(z.literal('')),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -29,6 +39,9 @@ export function getPublicEnv(): PublicEnv {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
     NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+    NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED: process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED,
   });
   if (!parsed.success) {
     throw new Error(`Invalid public environment configuration: ${parsed.error.message}`);

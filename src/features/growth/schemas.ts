@@ -165,6 +165,7 @@ export const createMilestoneSchema = z.object({
   goalId: uuidSchema,
   title: z.string().trim().min(1, 'Milestone title is required.').max(200),
   dueDate: ymdSchema.nullable().optional(),
+  skillId: uuidSchema.nullable().optional(),
 });
 
 export const toggleMilestoneSchema = z.object({

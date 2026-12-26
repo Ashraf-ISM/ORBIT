@@ -19,8 +19,9 @@ export default function OfflinePage() {
           </div>
           <h1 className="mt-4 text-[1.25rem] font-semibold text-text-primary">You&apos;re offline</h1>
           <p className="mt-2 text-[0.875rem] text-text-secondary">
-            ORBIT needs an internet connection to load live workspace data and save changes safely.
-            Reconnect and retry.
+            ORBIT needs an internet connection to load live workspace data. Any Quick-Add Tasks or
+            Notes you queued while already in the app are stored safely in your browser and will
+            sync automatically once you reconnect.
           </p>
           <Link
             href="/dashboard"

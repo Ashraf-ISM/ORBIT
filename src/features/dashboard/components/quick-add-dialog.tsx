@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckSquare, FileText, Sprout, Target, X } from 'lucide-react';
+import { CheckSquare, FileText, Sprout, Target, WifiOff, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,9 +12,27 @@ import { Textarea } from '@/components/ui/textarea';
 import { createTaskAction } from '@/features/planner/server/actions';
 import { createNoteAction } from '@/features/vault/server/actions';
 import { createGoalAction, createHabitAction } from '@/features/growth/server/actions';
+import { enqueueOfflineQuickAdd } from '@/lib/offline/indexeddb';
 import { cn } from '@/lib/utils/cn';
 
 type QuickAddKind = 'task' | 'note' | 'habit' | 'goal';
+
+function subscribeOnlineStatus(callback: () => void): () => void {
+  window.addEventListener('online', callback);
+  window.addEventListener('offline', callback);
+  return () => {
+    window.removeEventListener('online', callback);
+    window.removeEventListener('offline', callback);
+  };
+}
+
+function getOnlineSnapshot(): boolean {
+  return navigator.onLine;
+}
+
+function getServerOnlineSnapshot(): boolean {
+  return true;
+}
 
 export function QuickAddDialog({
   open,
@@ -27,6 +45,11 @@ export function QuickAddDialog({
 }) {
   const router = useRouter();
   const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const isOnline = React.useSyncExternalStore(
+    subscribeOnlineStatus,
+    getOnlineSnapshot,
+    getServerOnlineSnapshot,
+  );
 
   const [overrideKind, setOverrideKind] = React.useState<QuickAddKind | null>(null);
   const kind = overrideKind ?? defaultKind;
@@ -35,6 +58,8 @@ export function QuickAddDialog({
   const [dueDate, setDueDate] = React.useState('');
   const [priority, setPriority] = React.useState<'none' | 'low' | 'medium' | 'high' | 'urgent'>('none');
   const [submitting, setSubmitting] = React.useState(false);
+
+  const supportsOffline = kind === 'task' || kind === 'note';
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -55,6 +80,67 @@ export function QuickAddDialog({
     onOpenChange(false);
   };
 
+  const queueOfflineCurrent = async (): Promise<boolean> => {
+    const id = crypto.randomUUID();
+    const createdAt = new Date().toISOString();
+
+    if (kind === 'task') {
+      const queued = await enqueueOfflineQuickAdd({
+        id,
+        kind: 'task',
+        createdAt,
+        attempts: 0,
+        lastError: null,
+        payload: {
+          title: title.trim(),
+          description: detail.trim(),
+          priority,
+          dueDate: dueDate || null,
+          scheduledDate: dueDate || null,
+        },
+      });
+      if (!queued.ok) {
+        toast.error(
+          queued.reason === 'queue_full'
+            ? 'Offline queue is full (50 items). Reconnect to sync before queuing more.'
+            : 'This item is already queued offline.',
+        );
+        return false;
+      }
+      toast.success('Task saved offline — it will sync automatically when you reconnect.');
+      resetAndClose();
+      return true;
+    }
+
+    if (kind === 'note') {
+      const queued = await enqueueOfflineQuickAdd({
+        id,
+        kind: 'note',
+        createdAt,
+        attempts: 0,
+        lastError: null,
+        payload: {
+          title: title.trim(),
+          contentMd: detail,
+        },
+      });
+      if (!queued.ok) {
+        toast.error(
+          queued.reason === 'queue_full'
+            ? 'Offline queue is full (50 items). Reconnect to sync before queuing more.'
+            : 'This item is already queued offline.',
+        );
+        return false;
+      }
+      toast.success('Note saved offline — it will sync automatically when you reconnect.');
+      resetAndClose();
+      return true;
+    }
+
+    toast.error('Habits and goals require an internet connection to save.');
+    return false;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
@@ -64,6 +150,11 @@ export function QuickAddDialog({
 
     setSubmitting(true);
     try {
+      if (!navigator.onLine) {
+        await queueOfflineCurrent();
+        return;
+      }
+
       if (kind === 'task') {
         const res = await createTaskAction({
           title: title.trim(),
@@ -119,6 +210,12 @@ export function QuickAddDialog({
         toast.success('Goal created.');
         resetAndClose();
         router.push(`/growth/goals/${res.data.id}`);
+      }
+    } catch {
+      if (supportsOffline && !navigator.onLine) {
+        await queueOfflineCurrent();
+      } else {
+        toast.error('Could not reach ORBIT. Check your connection and try again.');
       }
     } finally {
       setSubmitting(false);
@@ -185,6 +282,20 @@ export function QuickAddDialog({
           );
         })}
       </div>
+
+      {!isOnline ? (
+        <div
+          role="status"
+          className="mt-3 flex items-start gap-2 rounded-[10px] border border-warning/30 bg-warning-soft px-3 py-2 text-[0.8125rem] text-text-primary"
+        >
+          <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+          <span>
+            {supportsOffline
+              ? `Offline mode — this ${kind} will be stored locally and synced automatically when you reconnect.`
+              : 'Offline — Habits and Goals need an internet connection. Switch to Task or Note to queue offline.'}
+          </span>
+        </div>
+      ) : null}
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
         <div className="space-y-1.5">
@@ -265,8 +376,12 @@ export function QuickAddDialog({
           <Button type="button" variant="secondary" onClick={resetAndClose}>
             Cancel
           </Button>
-          <Button type="submit" disabled={submitting}>
-            {submitting ? 'Saving…' : `Create ${kind}`}
+          <Button type="submit" disabled={submitting || (!isOnline && !supportsOffline)}>
+            {submitting
+              ? 'Saving…'
+              : !isOnline && supportsOffline
+                ? `Queue ${kind} offline`
+                : `Create ${kind}`}
           </Button>
         </div>
       </form>

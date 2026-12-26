@@ -10,6 +10,9 @@ import {
 } from '@/features/planner/server/queries';
 import { getNotesRecentSummary } from '@/features/vault/server/queries';
 import { getFinanceOverview } from '@/features/finance/server/queries';
+import { getCareerOverview } from '@/features/career/server/queries';
+import { getRecentJournalSummary } from '@/features/journal/server/queries';
+import { getLatestAiInsight } from '@/features/ai/server/queries';
 import {
   computeWeeklyInsights,
   normalizeDashboardLayout,
@@ -20,13 +23,26 @@ export async function getDashboardData(ctx: WorkspaceContext) {
   const today = todayLocal(tz);
   const next7End = addDaysYmd(today, 7);
 
-  const [todayPlanner, plannerCounts, upcomingEvents, growth, notes, finance] = await Promise.all([
+  const [
+    todayPlanner,
+    plannerCounts,
+    upcomingEvents,
+    growth,
+    notes,
+    finance,
+    career,
+    recentJournal,
+    latestAiInsight,
+  ] = await Promise.all([
     getTodayPlannerData(today, tz),
     getPlannerSummaryCounts(today),
     listEventsInRange(today, next7End, tz),
     getGrowthAnalytics(today, ctx.profile.week_start),
     getNotesRecentSummary(today),
     getFinanceOverview(today),
+    getCareerOverview(today),
+    getRecentJournalSummary(),
+    getLatestAiInsight(),
   ]);
 
   const activeGoals = growth.goals.filter((g) => g.goal.status === 'active');
@@ -63,5 +79,8 @@ export async function getDashboardData(ctx: WorkspaceContext) {
     notesUpdatedLast7Days: notes.updatedLast7Days,
     weeklyInsights,
     finance,
+    career,
+    recentJournal,
+    latestAiInsight,
   };
 }

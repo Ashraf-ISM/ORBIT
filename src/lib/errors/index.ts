@@ -8,6 +8,7 @@ export type ErrorCode =
   | 'PLAN_REQUIRED'
   | 'QUOTA_EXCEEDED'
   | 'RATE_LIMITED'
+  | 'AI_UNAVAILABLE'
   | 'CONFIG_ERROR'
   | 'INTERNAL';
 

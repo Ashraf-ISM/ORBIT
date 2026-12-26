@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { OrbitError } from '@/lib/errors';
 import { hashUserIdForLog, hmacUserIdForErasure, logger } from '@/lib/logger';
+import { cleanupUserStorageBuckets } from '@/features/vault/server/storage';
 
 /**
  * Privileged account deletion service (AUTH-07, ADR-04).
@@ -41,6 +42,9 @@ export async function executeAccountDeletion(input: {
   if (anonError) {
     throw new OrbitError('INTERNAL', 'Could not finalize billing record separation. Please try again.');
   }
+
+  // Delete user-owned storage objects across vault, avatars, and exports before auth erasure (AUTH-07)
+  await cleanupUserStorageBuckets(input.userId);
 
   // Delete auth user (cascades profiles -> user_settings, usage_records, audit_logs; sets payments.user_id = NULL)
   const { error: deleteError } = await admin.auth.admin.deleteUser(input.userId);

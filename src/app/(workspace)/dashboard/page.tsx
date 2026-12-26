@@ -81,6 +81,28 @@ export default async function DashboardPage() {
           upcomingPayments: data.finance.upcomingPayments.slice(0, 4),
           savingsGoalsCount: data.finance.savingsGoals.length,
         }}
+        career={{
+          skillsCount: data.career.skillsCount,
+          practiceMinutes30d: data.career.practiceMinutes30d,
+          activeProjects: data.career.activeProjects.slice(0, 3).map((p) => ({
+            id: p.project.id,
+            name: p.project.name,
+            percent: p.progress.percent,
+          })),
+          activeInterviewsCount: data.career.activeInterviewsCount,
+          expiringCertsCount: data.career.expiringCerts.length,
+        }}
+        recentJournal={data.recentJournal}
+        hideJournalPreviews={ctx.settings.hide_journal_previews}
+        latestAiInsight={
+          data.latestAiInsight
+            ? {
+                period: data.latestAiInsight.period,
+                periodStart: data.latestAiInsight.period_start,
+                excerpt: data.latestAiInsight.content_md.slice(0, 240),
+              }
+            : null
+        }
       />
     </div>
   );

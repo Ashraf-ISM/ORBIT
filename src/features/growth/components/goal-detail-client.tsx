@@ -30,12 +30,14 @@ export function GoalDetailClient({
   milestones,
   linkedTasks,
   linkedHabits,
+  availableSkills = [],
   progress,
 }: {
   goal: GoalRow;
   milestones: GoalMilestoneRow[];
   linkedTasks: Array<{ id: string; title: string; status: string; due_date: string | null }>;
   linkedHabits: Array<{ id: string; name: string; schedule: string }>;
+  availableSkills?: Array<{ id: string; name: string }>;
   progress: GoalProgressResult;
 }) {
   const router = useRouter();
@@ -50,7 +52,10 @@ export function GoalDetailClient({
 
   const [newMilestone, setNewMilestone] = React.useState('');
   const [newMilestoneDue, setNewMilestoneDue] = React.useState('');
+  const [newMilestoneSkillId, setNewMilestoneSkillId] = React.useState('');
   const [addingMs, setAddingMs] = React.useState(false);
+
+  const skillNameMap = new Map(availableSkills.map((s) => [s.id, s.name]));
 
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
@@ -90,6 +95,7 @@ export function GoalDetailClient({
       goalId: goal.id,
       title: newMilestone.trim(),
       dueDate: newMilestoneDue || null,
+      skillId: newMilestoneSkillId || null,
     });
     setAddingMs(false);
     if (!res.ok) {
@@ -98,6 +104,7 @@ export function GoalDetailClient({
     }
     setNewMilestone('');
     setNewMilestoneDue('');
+    setNewMilestoneSkillId('');
     toast.success('Milestone added.');
     router.refresh();
   };
@@ -224,24 +231,41 @@ export function GoalDetailClient({
             <CardDescription>Break your goal into concrete checkpoints.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <form onSubmit={handleAddMilestone} className="flex flex-col gap-2 sm:flex-row">
-              <Input
-                value={newMilestone}
-                onChange={(e) => setNewMilestone(e.target.value)}
-                placeholder="Add a milestone…"
-                aria-label="New milestone title"
-              />
-              <Input
-                type="date"
-                value={newMilestoneDue}
-                onChange={(e) => setNewMilestoneDue(e.target.value)}
-                aria-label="Milestone due date"
-                className="sm:w-40"
-              />
-              <Button type="submit" disabled={addingMs}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Add
-              </Button>
+            <form onSubmit={handleAddMilestone} className="space-y-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  value={newMilestone}
+                  onChange={(e) => setNewMilestone(e.target.value)}
+                  placeholder="Add a milestone…"
+                  aria-label="New milestone title"
+                />
+                <Input
+                  type="date"
+                  value={newMilestoneDue}
+                  onChange={(e) => setNewMilestoneDue(e.target.value)}
+                  aria-label="Milestone due date"
+                  className="sm:w-40"
+                />
+                <Button type="submit" disabled={addingMs}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add
+                </Button>
+              </div>
+              {availableSkills.length > 0 ? (
+                <Select
+                  aria-label="Link milestone to a Career skill (optional)"
+                  value={newMilestoneSkillId}
+                  onChange={(e) => setNewMilestoneSkillId(e.target.value)}
+                  className="text-xs"
+                >
+                  <option value="">Optional: link to a Career skill…</option>
+                  {availableSkills.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      Skill: {s.name}
+                    </option>
+                  ))}
+                </Select>
+              ) : null}
             </form>
 
             {milestones.length === 0 ? (
@@ -279,6 +303,14 @@ export function GoalDetailClient({
                         </span>
                       </button>
                       <div className="flex shrink-0 items-center gap-1">
+                        {ms.skill_id && skillNameMap.get(ms.skill_id) ? (
+                          <Link
+                            href="/career/skills"
+                            className="mr-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary hover:underline"
+                          >
+                            {skillNameMap.get(ms.skill_id)}
+                          </Link>
+                        ) : null}
                         {ms.due_date ? (
                           <span className="mr-1 text-[0.75rem] text-text-tertiary">
                             {ms.due_date}

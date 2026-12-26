@@ -51,6 +51,7 @@ const config = [
       'src/app/api/webhooks/**',
       'src/app/api/billing/**',
       'src/app/api/account/export/**',
+      'src/app/api/calendar/**',
     ],
     rules: {
       'no-restricted-imports': [

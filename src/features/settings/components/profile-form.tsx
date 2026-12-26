@@ -127,6 +127,7 @@ export function ProfileForm({
           <Label htmlFor="prof-locale">Number &amp; date locale</Label>
           <Select id="prof-locale" value={locale} onChange={(e) => setLocale(e.target.value)}>
             <option value="en-IN">English (India — en-IN)</option>
+            <option value="hi-IN">हिन्दी (भारत — hi-IN)</option>
             <option value="en-US">English (United States — en-US)</option>
             <option value="en-GB">English (United Kingdom — en-GB)</option>
           </Select>

@@ -270,6 +270,7 @@ export const createMilestoneAction = defineAction({
         goal_id: input.goalId,
         title: input.title,
         due_date: input.dueDate ?? null,
+        skill_id: input.skillId ?? null,
         sort_key: sortKey,
       })
       .select('id')

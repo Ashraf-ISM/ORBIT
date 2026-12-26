@@ -83,9 +83,10 @@ All previously dangling references from the initial Phase 0 drafts have been for
 ---
 
 ### ADR-08 — Vercel Hosting Tier, Serverless Limits & Background Jobs
-- **Status:** **PARTIALLY RESOLVED (Phase 3 Implemented · Phases 4 & 6 Deferred)** *(2026-12-26)*
+- **Status:** **RESOLVED & IMPLEMENTED ACROSS PHASES 3, 4 & 6** *(2026-12-26)*
 - **Phase 3 implemented decisions:** CSV uploads up to `5 MiB` are processed in dedicated Route Handler `POST /api/finance/import/preview` (avoiding the `1 MiB` Server Action body cap) and persisted durably in RLS-enforced `public.import_previews` (30-min TTL) rather than serverless process memory.
-- **Still deferred to Phases 4 & 6:** (1) Streaming/background-worker/manifest architecture for Vault ZIP exports (`AUTH-08`, Phase 4); (2) Vercel Pro vs Supabase `pg_cron`+`pg_net` for 15-min billing reconciliation (Phase 6). *(Vercel region `bom1` Mumbai is already configured in `06-software-architecture.md`.)*
+- **Phase 4 implemented decisions:** Full Account Data Export (`AUTH-08`) is handled by `POST /api/account/export` (rate-limited `3/hr`) + `GET /api/account/export/[jobId]` using our zero-dependency PKZIP builder (`src/lib/utils/zip.ts`). It bundles all structured user data (JSON), Markdown Vault notes, and Markdown Journal entries alongside a Vault binary documents manifest (`downloadPath` links) into the private `exports` Storage bucket (24h expiry, 15-minute signed download redirect).
+- **Phase 6 implemented decisions:** 15-minute billing reconciliation runs via `private.expire_stale_subscriptions()` (`pg_cron` schedule in `0013_billing.sql` when available) plus constant-time `CRON_SECRET`-authenticated `POST /api/billing/reconcile` (polling Razorpay for stuck pending/overdue subscriptions), working on any hosting tier without forcing premature Vercel Pro upgrades.
 
 ---
 
@@ -105,14 +106,28 @@ All previously dangling references from the initial Phase 0 drafts have been for
 ---
 
 ### ADR-10 — AI Scope, Metering, Cost Telemetry & Atomicity
-- **Status:** **DEFERRED — Resolve Before Phase 5** *(Do not prematurely implement)*
-- **Pending decisions:** (1) Atomic `confirmProposal` (`executing` status claim + `client_id = proposal_id` idempotency, `BLK-08`); (2) Server-side history loading when `ai_history_enabled = true`; (3) Content-free `ai_usage_logs` for token telemetry when history is off; (4) On-demand vs scheduled AI weekly review; (5) AI category suggestions scope (`F-02`); (6) `ai.document_actions` vs `ai.messages` metering; (7) UTC/billing-cycle quota period anchor.
+- **Status:** **RESOLVED & IMPLEMENTED IN PHASE 5** *(2026-12-26)*
+- **Decision:**
+  1. **Atomic `confirmProposal` (`BLK-08`):** `ai_proposal_status` includes `'executing'`; direct `UPDATE` on `public.ai_action_proposals` is revoked from `authenticated`. `public.claim_ai_proposal(p_proposal_id)` atomically locks and transitions `pending → executing` (`already_confirmed` returned idempotently on replays), `transactions` inserts stamp `client_id = proposal_id`, and `finalize_ai_proposal` records `confirmed | failed` + `audit_logs` (`actor = 'ai'`).
+  2. **Server-side conversation history:** When `ai_history_enabled = true`, prior turns (≤ 20) are loaded server-side from `public.ai_messages` rather than trusting client-supplied assistant/tool history; when `false`, transient `user`/`assistant` turns are never persisted.
+  3. **Content-free `ai_usage_logs`:** Records `(feature_key, model, prompt_version, input_tokens, output_tokens, tool_calls_count, latency_ms, status)` with zero message content even when history is disabled.
+  4. **On-demand AI Weekly/Monthly Reviews:** Generated on demand via `generateAiInsightAction`, gated by `ai.weekly_review` (Plus+) / `ai.monthly_report` (Pro), reading pre-computed aggregates strictly from granted scopes and persisting into `public.ai_insights`.
+  5. **AI category suggestions (`F-02`):** `suggestFinanceCategory` + `finance_suggest_category` tool rank matching-kind user categories from historical transactions + Indian/English keyword rules under `ai_access_finance`.
+  6. **Document AI metering (`VLT-09`):** `POST /api/ai/documents/[id]` (`summarize`, `extract_key_points`, `ask`) checks `ai_access_documents` and consumes `ai.document_actions` (refunded via `internal_refund_usage` on provider error); `clear_summary` and `draft_note` consume zero quota.
+  7. **Quota period anchor:** Standardized UTC calendar month (`consume_usage()` + `private.refund_usage()`).
+  8. **Provider abstraction:** Zero-dependency OpenAI-compatible HTTP provider (`src/lib/ai/provider.ts`, supports `OPENAI_API_KEY`, optional `OPENAI_BASE_URL`, `OPENAI_MODEL_{CHAT,EXTRACT,SUMMARIZE}`, 30 s timeout, mock injection for tests) + deterministic Indian/English local NL transaction parser fallback.
 
 ---
 
 ### ADR-11 — Subscription Lifecycle Completeness
-- **Status:** **DEFERRED — Resolve Before Phase 6** *(Do not prematurely implement)*
-- **Pending decisions:** Plus ↔ Pro upgrades (India UPI Autopay mandate cap & re-auth), Pro → Plus downgrades, Monthly ↔ Annual switching, resubscribe overlap protection, `subscription.authenticated` UI state, full refund revocation, `FOR UPDATE SKIP LOCKED` webhook concurrency guard, and GST inclusive/exclusive pricing + invoicing (`OQ-04`).
+- **Status:** **RESOLVED & IMPLEMENTED IN PHASE 6 (CA review still required for `OQ-04` before live commercial billing)** *(2026-12-26)*
+- **Decision:**
+  1. **Plus → Pro upgrades & interval switches:** Require fresh UPI Autopay / card mandate authorization via Razorpay Checkout (`requiresMandateReauth = true`) and record `replaces_subscription_id` metadata.
+  2. **Pro → Plus downgrades & resubscribe overlap guard:** Active Pro users moving to Plus cancel current renewal at cycle end (`cancel_at_period_end = true`) so they keep paid access through `current_period_end` without double-charging; overlapping active/cancelled-cycle checkouts are blocked cleanly in `evaluateCheckoutEligibility()`.
+  3. **`subscription.authenticated` UI state:** Tracked via `subscriptions.authenticated_at` so UPI Autopay mandate-authorized checkouts display a clear "Mandate authorized · Activating" status before first capture without granting premature entitlements.
+  4. **Full refund revocation & concurrency guard:** `private.apply_billing_event()` locks `subscriptions` rows (`FOR UPDATE`), deduplicates via `billing_events(provider, provider_event_id)`, ignores stale out-of-order timestamps monotonically via `last_provider_event_at`, and expires subscriptions immediately on full `refund.processed`.
+  5. **Over-limit downgrade safety:** Never deletes user data on downgrade; `evaluateOverQuotaAccess()` keeps existing files and accounts readable/downloadable/deletable while blocking only new uploads/account creation above limit.
+  6. **GST display (`OQ-04`):** Displays transparent 18% GST-inclusive breakdown using `decimal.js` (`computeGstBreakdown`); final commercial prices and GST invoice configuration remain subject to CA confirmation before R2 public billing activation.
 
 ---
 

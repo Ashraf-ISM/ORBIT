@@ -2,6 +2,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSupabaseConfigured, requireSupabasePublicConfig } from '@/lib/env';
+import { isStatelessApiPath } from '@/lib/security/csp';
 import { enforceBffCookieOptions } from '@/lib/supabase/cookie-options';
 import type { Database } from '@/types/database';
 
@@ -32,8 +33,30 @@ export function isAuthEntryPath(pathname: string): boolean {
   return AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }
 
-export async function updateSupabaseSession(request: NextRequest): Promise<NextResponse> {
-  let response = NextResponse.next({ request });
+function buildForwardedHeaders(
+  request: NextRequest,
+  extraHeaders?: Record<string, string>,
+): Headers {
+  const headers = new Headers(request.headers);
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      headers.set(key, value);
+    }
+  }
+  return headers;
+}
+
+export async function updateSupabaseSession(
+  request: NextRequest,
+  extraRequestHeaders?: Record<string, string>,
+): Promise<NextResponse> {
+  let response = NextResponse.next({
+    request: { headers: buildForwardedHeaders(request, extraRequestHeaders) },
+  });
+
+  if (isStatelessApiPath(request.nextUrl.pathname)) {
+    return response;
+  }
 
   if (!isSupabaseConfigured()) {
     // Allow public marketing, offline, and /design-system preview before Supabase keys are set,
@@ -58,7 +81,9 @@ export async function updateSupabaseSession(request: NextRequest): Promise<NextR
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-        response = NextResponse.next({ request });
+        response = NextResponse.next({
+          request: { headers: buildForwardedHeaders(request, extraRequestHeaders) },
+        });
         cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, enforceBffCookieOptions(options));
         });

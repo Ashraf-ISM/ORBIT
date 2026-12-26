@@ -59,6 +59,8 @@ export const updateDashboardLayoutSchema = z.object({
           'recent_notes',
           'weekly_insights',
           'finance_preview',
+          'career_progress',
+          'recent_journal',
         ]),
         visible: z.boolean(),
         order: z.number().int().min(0).max(50),

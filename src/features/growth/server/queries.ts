@@ -154,30 +154,33 @@ export async function getGoalDetail(id: string): Promise<{
   milestones: GoalMilestoneRow[];
   linkedTasks: Array<{ id: string; title: string; status: string; due_date: string | null }>;
   linkedHabits: Array<{ id: string; name: string; schedule: string }>;
+  availableSkills: Array<{ id: string; name: string }>;
   progress: GoalProgressResult;
 } | null> {
   const supabase = await createSupabaseServerClient();
   const { data: goal } = await supabase.from('goals').select('*').eq('id', id).maybeSingle();
   if (!goal) return null;
 
-  const [{ data: milestones }, { data: tasks }, { data: habits }] = await Promise.all([
-    supabase
-      .from('goal_milestones')
-      .select('*')
-      .eq('goal_id', goal.id)
-      .order('sort_key', { ascending: true })
-      .order('created_at', { ascending: true }),
-    supabase
-      .from('tasks')
-      .select('id, title, status, due_date')
-      .eq('goal_id', goal.id)
-      .order('created_at', { ascending: false }),
-    supabase
-      .from('habits')
-      .select('id, name, schedule')
-      .eq('goal_id', goal.id)
-      .is('archived_at', null),
-  ]);
+  const [{ data: milestones }, { data: tasks }, { data: habits }, { data: skills }] =
+    await Promise.all([
+      supabase
+        .from('goal_milestones')
+        .select('*')
+        .eq('goal_id', goal.id)
+        .order('sort_key', { ascending: true })
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('tasks')
+        .select('id, title, status, due_date')
+        .eq('goal_id', goal.id)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('habits')
+        .select('id, name, schedule')
+        .eq('goal_id', goal.id)
+        .is('archived_at', null),
+      supabase.from('skills').select('id, name').order('name', { ascending: true }),
+    ]);
 
   const ms = milestones ?? [];
   const lt = tasks ?? [];
@@ -186,6 +189,7 @@ export async function getGoalDetail(id: string): Promise<{
     milestones: ms,
     linkedTasks: lt,
     linkedHabits: habits ?? [],
+    availableSkills: skills ?? [],
     progress: computeGoalProgress(goal, ms, lt),
   };
 }
