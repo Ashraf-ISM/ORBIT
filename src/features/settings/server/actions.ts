@@ -9,9 +9,12 @@ import { executeAccountDeletion } from '@/features/auth/server/account-deletion'
 import {
   deleteAccountSchema,
   updateAppearanceSchema,
+  updateDashboardLayoutSchema,
+  updateNotificationPrefsSchema,
   updatePrivacySchema,
   updateProfileSchema,
 } from '@/features/settings/schemas';
+import type { Json } from '@/types/database';
 
 export const updateProfileAction = defineAction({
   name: 'settings.updateProfile',
@@ -102,5 +105,46 @@ export const deleteAccountAction = defineAction({
       password: input.password,
     });
     return { deleted: true };
+  },
+});
+
+export const updateNotificationPrefsAction = defineAction({
+  name: 'settings.updateNotificationPrefs',
+  schema: updateNotificationPrefsSchema,
+  rateLimit: { bucket: 'settings.write', max: 30, windowSec: 60 },
+  revalidatePaths: ['/settings/notifications', '/notifications'],
+  handler: async ({ input, ctx }) => {
+    const payload: Json = {
+      in_app: input.inApp,
+      push: input.push,
+      email: input.email,
+      task_reminders: input.taskReminders,
+      event_reminders: input.eventReminders,
+      habit_reminders: input.habitReminders,
+    };
+
+    const { error } = await ctx.supabase
+      .from('user_settings')
+      .update({ notification_prefs: payload })
+      .eq('user_id', ctx.user.id);
+
+    if (error) throw mapDatabaseError(error);
+    return { updated: true };
+  },
+});
+
+export const updateDashboardLayoutAction = defineAction({
+  name: 'settings.updateDashboardLayout',
+  schema: updateDashboardLayoutSchema,
+  rateLimit: { bucket: 'settings.write', max: 60, windowSec: 60 },
+  revalidatePaths: ['/dashboard'],
+  handler: async ({ input, ctx }) => {
+    const { error } = await ctx.supabase
+      .from('user_settings')
+      .update({ dashboard_layout: input.widgets as unknown as Json })
+      .eq('user_id', ctx.user.id);
+
+    if (error) throw mapDatabaseError(error);
+    return { updated: true };
   },
 });

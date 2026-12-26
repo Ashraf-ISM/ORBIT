@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils/cn';
 export interface StatCardProps {
   label: string;
   value: React.ReactNode;
+  helper?: string;
   deltaText?: string;
   deltaDirection?: 'up' | 'down' | 'flat';
   deltaTone?: 'positive' | 'negative' | 'neutral';
@@ -16,6 +17,7 @@ export interface StatCardProps {
 export function StatCard({
   label,
   value,
+  helper,
   deltaText,
   deltaDirection = 'flat',
   deltaTone = 'neutral',
@@ -36,6 +38,9 @@ export function StatCard({
         <div className="mt-2 text-[1.75rem] font-semibold leading-[1.15] tracking-tight tabular-nums text-text-primary">
           {value}
         </div>
+        {helper ? (
+          <p className="mt-1.5 text-[0.75rem] text-text-secondary">{helper}</p>
+        ) : null}
         {deltaText ? (
           <div
             className={cn(

@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils/cn';
 
 export interface SwitchProps {
   id?: string;
+  label?: string;
+  description?: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -15,12 +17,14 @@ export interface SwitchProps {
 
 export function Switch({
   id,
+  label,
+  description,
   checked,
   onCheckedChange,
   disabled = false,
   ...ariaProps
 }: SwitchProps) {
-  return (
+  const control = (
     <button
       id={id}
       type="button"
@@ -43,5 +47,21 @@ export function Switch({
         )}
       />
     </button>
+  );
+
+  if (!label) return control;
+
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div className="space-y-0.5">
+        <label htmlFor={id} className="block cursor-pointer text-[0.875rem] font-medium text-text-primary">
+          {label}
+        </label>
+        {description ? (
+          <p className="text-[0.8125rem] text-text-secondary">{description}</p>
+        ) : null}
+      </div>
+      {control}
+    </div>
   );
 }

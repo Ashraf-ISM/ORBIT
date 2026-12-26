@@ -112,7 +112,29 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItem[] = [
 export const SETTINGS_NAV_ITEMS = [
   { id: 'profile', label: 'Profile', href: '/settings/profile' },
   { id: 'appearance', label: 'Appearance', href: '/settings/appearance' },
+  { id: 'notifications', label: 'Notifications', href: '/settings/notifications' },
   { id: 'privacy', label: 'Privacy & AI', href: '/settings/privacy' },
   { id: 'security', label: 'Security', href: '/settings/security' },
   { id: 'data', label: 'Data & Account', href: '/settings/data' },
+] as const;
+
+export const PLANNER_SUB_NAV = [
+  { id: 'today', label: 'Today', href: '/planner', exact: true },
+  { id: 'upcoming', label: 'Upcoming', href: '/planner/upcoming', exact: false },
+  { id: 'tasks', label: 'Tasks', href: '/planner/tasks', exact: false },
+  { id: 'board', label: 'Board', href: '/planner/board', exact: false },
+  { id: 'calendar', label: 'Calendar', href: '/planner/calendar', exact: false },
+  { id: 'focus', label: 'Focus', href: '/planner/focus', exact: false },
+  { id: 'review', label: 'Review', href: '/planner/review', exact: false },
+] as const;
+
+export const GROWTH_SUB_NAV = [
+  { id: 'habits', label: 'Habits', href: '/growth/habits', exact: false },
+  { id: 'goals', label: 'Goals', href: '/growth/goals', exact: false },
+  { id: 'analytics', label: 'Analytics', href: '/growth/analytics', exact: false },
+] as const;
+
+export const VAULT_SUB_NAV = [
+  { id: 'notes', label: 'Notes', href: '/vault/notes', exact: false },
+  { id: 'documents', label: 'Documents', href: '/vault/documents', exact: false },
 ] as const;

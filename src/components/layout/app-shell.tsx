@@ -14,6 +14,8 @@ import {
   LogOut,
   MoreHorizontal,
   NotebookPen,
+  Plus,
+  Search,
   Settings,
   Sparkles,
   Sprout,
@@ -26,6 +28,10 @@ import { OfflineBanner } from '@/components/shared/offline-banner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { signOutAction } from '@/features/auth/server/actions';
+import { GlobalSearchDialog } from '@/features/search/components/global-search-dialog';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
+import { QuickAddDialog } from '@/features/dashboard/components/quick-add-dialog';
+import type { NotificationRow } from '@/features/notifications/server/queries';
 import { cn } from '@/lib/utils/cn';
 
 const ICON_MAP: Record<NavIconName, React.ComponentType<{ className?: string }>> = {
@@ -47,14 +53,23 @@ export interface AppShellProps {
     email: string;
     planName: string;
   };
+  notifications?: NotificationRow[];
+  unreadNotificationsCount?: number;
   children: React.ReactNode;
 }
 
-export function AppShell({ user, children }: AppShellProps) {
+export function AppShell({
+  user,
+  notifications = [],
+  unreadNotificationsCount = 0,
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [aiPanelOpen, setAiPanelOpen] = React.useState(false);
   const [moreOpen, setMoreOpen] = React.useState(false);
+  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [quickAddOpen, setQuickAddOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
 
   const initials = React.useMemo(() => {
@@ -191,16 +206,51 @@ export function AppShell({ user, children }: AppShellProps) {
             </div>
 
             <div className="hidden items-center gap-2 lg:flex">
-              <Badge variant="default">{user.planName} plan</Badge>
-              <Link
-                href="/design-system"
-                className="text-[0.8125rem] font-medium text-text-secondary hover:text-text-primary"
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="inline-flex min-h-9 w-64 cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-border bg-surface-sunken px-3 text-[0.8125rem] text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
+                aria-label="Open global search (Ctrl+K)"
               >
-                Design System
-              </Link>
+                <span className="inline-flex items-center gap-2">
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Search ORBIT…</span>
+                </span>
+                <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.6875rem] text-text-tertiary">
+                  ⌘K
+                </kbd>
+              </button>
+              <Badge variant="default">{user.planName} plan</Badge>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Search workspace"
+                onClick={() => setSearchOpen(true)}
+                className="h-9 w-9 min-h-9 min-w-9 lg:hidden"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </Button>
+
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setQuickAddOpen(true)}
+                aria-label="Quick add item"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Quick add</span>
+              </Button>
+
+              <NotificationBell
+                initialItems={notifications}
+                initialUnreadCount={unreadNotificationsCount}
+              />
+
               <Button
                 variant={aiPanelOpen ? 'ai' : 'secondary'}
                 size="sm"
@@ -395,6 +445,8 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
         </div>
       ) : null}
+      <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      <QuickAddDialog open={quickAddOpen} onOpenChange={setQuickAddOpen} />
     </div>
   );
 }

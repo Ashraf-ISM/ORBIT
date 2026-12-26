@@ -38,7 +38,38 @@ export const deleteAccountSchema = z.object({
   }),
 });
 
+export const updateNotificationPrefsSchema = z.object({
+  inApp: z.boolean(),
+  push: z.boolean(),
+  email: z.boolean(),
+  taskReminders: z.boolean(),
+  eventReminders: z.boolean(),
+  habitReminders: z.boolean(),
+});
+
+export const updateDashboardLayoutSchema = z.object({
+  widgets: z
+    .array(
+      z.object({
+        widget: z.enum([
+          'today_tasks',
+          'habits_today',
+          'upcoming_events',
+          'active_goals',
+          'recent_notes',
+          'weekly_insights',
+          'finance_preview',
+        ]),
+        visible: z.boolean(),
+        order: z.number().int().min(0).max(50),
+      }),
+    )
+    .max(20),
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdateAppearanceInput = z.infer<typeof updateAppearanceSchema>;
 export type UpdatePrivacyInput = z.infer<typeof updatePrivacySchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
+export type UpdateNotificationPrefsInput = z.infer<typeof updateNotificationPrefsSchema>;
+export type UpdateDashboardLayoutInput = z.infer<typeof updateDashboardLayoutSchema>;

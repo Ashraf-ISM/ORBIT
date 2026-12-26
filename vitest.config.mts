@@ -21,7 +21,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      include: ['src/lib/money/**', 'src/lib/dates/**', 'src/lib/entitlements/**', 'src/lib/auth/**'],
+      include: [
+        'src/lib/money/**',
+        'src/lib/dates/**',
+        'src/lib/entitlements/**',
+        'src/lib/auth/**',
+        'src/features/*/domain/**',
+      ],
     },
   },
 });

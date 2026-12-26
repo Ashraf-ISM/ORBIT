@@ -10,6 +10,38 @@ This log records only **empirically executed** test runs and verification gates.
 
 ---
 
+## Phase 2 — Core Workspace Verification (2026-12-26)
+
+### Executed & Passing
+
+| Check | Command | Result | Details |
+|---|---|---|---|
+| **ESLint + React 19 + Architecture Boundaries** | `npm run lint` (`eslint .`) | **PASS** | `0` errors, `0` warnings. Enforces `orbit/domain-pure`, `ADR-03` BFF-only boundary, `admin.ts` allowlist, and React 19 hooks rules. |
+| **TypeScript Strict Mode** | `npm run typecheck` (`tsc --noEmit`) | **PASS** | `0` errors across all Phase 1 + Phase 2 modules (`strict`, `noUncheckedIndexedAccess`). |
+| **Vitest Unit, Domain & A11y Suite** | `npm run test:coverage` (`vitest run --coverage`) | **PASS** | **9/9 test files, 49/49 tests passed** (`2.91s`). Overall tracked coverage: **83.96% lines**. |
+| **Production Build** | `npm run build` (`next build`) | **PASS** | Next.js `16.5.3` (Turbopack) compiled in `2.1s`, TypeScript `4.5s`, **46/46 routes** + `Proxy (Middleware)` + `/manifest.webmanifest` built with `0` errors, `0` warnings. |
+
+#### Phase 2 Domain Coverage (`vitest run --coverage`)
+
+| File | Stmts | Branch | Funcs | Lines | Gate (≥ 80% lines) |
+|---|---|---|---|---|---|
+| `src/features/dashboard/domain/widgets.ts` | 89.65% | 65.62% | 92.30% | **97.82%** | PASS |
+| `src/features/growth/domain/habits.ts` | 96.03% | 80.00% | 100% | **96.72%** | PASS |
+| `src/features/planner/domain/recurrence.ts` | 89.72% | 71.72% | 100% | **92.70%** | PASS |
+| `src/features/vault/domain/markdown.ts` | 79.01% | 64.39% | 100% | **82.75%** | PASS |
+| `src/lib/money/index.ts` | 100% | 89.28% | 100% | **100%** | PASS |
+| `src/lib/dates/index.ts` | 93.75% | 68.75% | 100% | **100%** | PASS |
+| `src/lib/auth/redirects.ts` | 80.00% | 84.61% | 100% | **90.00%** | PASS |
+
+### Pending Push to `orbit-dev` & GitHub Actions CI
+
+| Check | Suite / Command | Status | Action Needed |
+|---|---|---|---|
+| **Phase 2 Migrations `0004–0007` & pgTAP RLS Suite** | `supabase/migrations/0004–0007`, `supabase/tests/0004–0007` (`npx supabase db push` + CI `database-rls` job) | **NOT RUN** | Commit & push Phase 2 to GitHub (triggers CI `supabase db reset && supabase test db supabase/tests/*.test.sql`) and push to linked `orbit-dev`. |
+| **Playwright Phase 2 E2E Route & Journey Suite** | `tests/e2e/phase2-routes.spec.ts` + `phase1-smoke.spec.ts` (CI `e2e-smoke` job) | **NOT RUN** | Triggered automatically on push to GitHub Actions CI. |
+
+---
+
 ## Phase 1 — Foundation Verification (2026-12-26)
 
 ### Executed & Passing

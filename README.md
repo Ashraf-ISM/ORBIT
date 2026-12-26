@@ -9,8 +9,8 @@ ORBIT is an independent, AI-assisted personal productivity and life-management S
 | Phase | Scope | Status |
 |---|---|---|
 | **Phase 0** | PRD, Architecture, Schema, Security/RLS, AI, Billing & Risk Docs | Complete (docs) |
-| **Phase 1** | Foundation: Next.js 16 + Tailwind v4 OKLCH tokens + Step 2 `/design-system` workbench + responsive App Shell + Server-only BFF `httpOnly` auth + migrations `0001–0003` + pgTAP RLS suite + entitlements + static-only PWA + CI | **Implemented (live host DB/CI pending env setup)** |
-| **Phase 2** | Planner (Tasks, Kanban, Calendar, Reminders), Habits, Goals, Notes, Dashboard v1 | Planned |
+| **Phase 1** | Foundation: Next.js 16 + Tailwind v4 OKLCH tokens + Step 2 `/design-system` workbench + responsive App Shell + Server-only BFF `httpOnly` auth + migrations `0001–0003` + pgTAP RLS suite + entitlements + static-only PWA + CI | **Complete (pushed to GitHub)** |
+| **Phase 2** | Core Workspace: Migrations `0004–0007`, Dashboard v1 (configurable widgets, Quick-Add, weekly insights), Planner (Today, Upcoming, Tasks, Kanban, Calendar, Focus, Review), Growth (Habits, Goals, Analytics), Vault Notes (folders, lossless Markdown editor, autosave + conflict UI, versions), Notifications, Global Search `⌘K` | **Implemented (lint, typecheck, 49 tests & build verified; push `0004–0007` + CI pending)** |
 | **Phase 3** | Personal Finance (Accounts, Transactions, Transfers, Budgets, Savings, Loans, Analytics, CSV Import/Export) | Planned |
 | **Phase 4** | Vault Documents, Private Journal, Career & Skills, Full Data Export | Planned |
 | **Phase 5** | ORBIT AI (Consent-scoped Read Tools, Human-Confirmed Write Previews, NL Transactions) | Planned |

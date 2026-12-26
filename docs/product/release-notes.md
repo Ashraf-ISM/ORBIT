@@ -1,5 +1,24 @@
 # ORBIT — Release Notes
 
+## `v0.2.0-phase2` (2026-12-26 — Phase 2 Core Workspace)
+
+### Added
+- **Database Migrations & pgTAP Suites (`0004–0007`, `ADR-02`, `ADR-13`):**
+  - `0004_growth.sql`: `goals`, `goal_milestones`, `habits` (with `last_reminded_on`), `habit_logs` (timezone-aware date trigger), composite FKs, and strict RLS.
+  - `0005_planning.sql`: `tasks`, `subtasks`, `calendar_events`, `calendar_event_exceptions`, `reminders`, `notifications` (`ADR-13` select/delete + `read_at`-only update), `focus_sessions`, `planning_reviews`, and `planning_review_tasks` join table (`F-26`).
+  - `0006_notes.sql`: `note_folders` (depth ≤ 5 + cycle trigger), `notes` (optimistic concurrency `revision`), and `note_versions` (`ADR-13` select-only + ≥ 5 min snapshot cooldown keeping newest 50).
+  - `0007_search_v1_and_reminders_cron.sql`: `SECURITY INVOKER` `search_workspace` RPC + `private.dispatch_reminders()` (with optional `pg_cron` schedule).
+- **Dashboard v1 (`/dashboard`) & Analytics v0 (`/analytics`):** Contextual local greeting, live summary stats, configurable/reorderable widgets persisted to `user_settings.dashboard_layout`, shared Quick-Add dialog (`+`), and rule-based Weekly Insights citing exact real numbers.
+- **Planner (`/planner/**`):** Today, Upcoming (14d), Tasks (`all`/`overdue`/`completed` + search/priority filters), Task detail (subtasks, recurrence rules, goal linking, reminders), Kanban Board (drag-and-drop + keyboard Left/Right/Up/Down persisting fractional `sort_key`), Month/Week/Day Calendar (DST-safe recurrence expansion + single-occurrence exceptions), persistent Focus Timer (`PLAN-10`), and Daily Plan / Weekly Review (`PLAN-09`).
+- **Growth (`/growth/**`):** Non-punitive Habits board (daily, N/week, specific weekdays, Done/Count+/Skip/Undo), Habit detail (12-week heatmap, current/best streak, 30-day consistency, neutral weekday missed-day breakdown), Goals (milestones/numeric/tasks/manual progress modes, reorderable milestones, Markdown reflections), and Growth Analytics.
+- **Vault Notes (`/vault/notes/**`):** Nested folders (≤ 5 levels), full-text search with snippets, resolved `D-013` lossless Markdown editor (Write/Split/Preview, formatting toolbar, clickable checklists, zero `dangerouslySetInnerHTML`), 1-second debounced autosave with optimistic-concurrency conflict resolution dialog, and revision history restore.
+- **Global Platform (`SET-02`, `SET-04`, `SET-07`):** `⌘K` / `Ctrl+K` Global Search command palette across tasks, goals, and notes; Top-bar Notification Bell popover + `/notifications` history + `/settings/notifications` preferences.
+
+### Pending Verification
+- Push Phase 2 migrations `0004–0007` to linked `orbit-dev` (`npx supabase db push`) and push commit to GitHub to run CI `database-rls` (pgTAP `0001–0007`) and `e2e-smoke` (`phase1-smoke` + `phase2-routes`).
+
+---
+
 ## `v0.1.0-phase1` (2026-12-26 — Phase 1 Foundation)
 
 ### Added
