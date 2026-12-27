@@ -122,8 +122,14 @@ export default function LandingPage() {
               Pricing
             </Link>
             <Link
-              href="/design-system"
+              href="/download"
               className="hidden rounded-lg px-2.5 py-1.5 text-[0.875rem] font-medium text-text-secondary transition-colors hover:text-text-primary sm:inline"
+            >
+              Android App
+            </Link>
+            <Link
+              href="/design-system"
+              className="hidden rounded-lg px-2.5 py-1.5 text-[0.875rem] font-medium text-text-secondary transition-colors hover:text-text-primary md:inline"
             >
               Design System
             </Link>
@@ -420,6 +426,9 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/pricing" className="hover:text-text-primary">
               Pricing
+            </Link>
+            <Link href="/download" className="hover:text-text-primary">
+              Android App
             </Link>
             <Link href="/privacy" className="hover:text-text-primary">
               Privacy Policy

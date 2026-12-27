@@ -29,3 +29,13 @@ supabase/.branches/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Android signing keys & TWA/Gradle build artifacts (NEVER commit keystores!)
+*.keystore
+*.jks
+*.apk
+*.aab
+android/twa-project/
+android/.gradle/
+android/build/
+android/app/build/

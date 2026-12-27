@@ -1,0 +1,69 @@
+{
+  "packageId": "com.orbitpos.app",
+  "host": "REPLACE_WITH_YOUR_PRODUCTION_DOMAIN",
+  "name": "ORBIT — Your Personal Operating System",
+  "launcherName": "ORBIT",
+  "display": "standalone",
+  "themeColor": "#4355E8",
+  "themeColorDark": "#0E142C",
+  "navigationColor": "#0E142C",
+  "navigationColorDark": "#0E142C",
+  "navigationDividerColor": "#1E294B",
+  "navigationDividerColorDark": "#1E294B",
+  "backgroundColor": "#0E142C",
+  "enableNotifications": true,
+  "startUrl": "/dashboard?source=twa",
+  "iconUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/icons/icon-512.png",
+  "maskableIconUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/icons/icon-maskable-512.png",
+  "monochromeIconUrl": "",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "orbit"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "shortName": "Home",
+      "url": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/dashboard?source=shortcut",
+      "chosenIconUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/icons/icon-192.png"
+    },
+    {
+      "name": "Finance & Expenses",
+      "shortName": "Finance",
+      "url": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/finance?source=shortcut",
+      "chosenIconUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/icons/icon-192.png"
+    },
+    {
+      "name": "Today's Tasks",
+      "shortName": "Planner",
+      "url": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/planner?source=shortcut",
+      "chosenIconUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/icons/icon-192.png"
+    },
+    {
+      "name": "ORBIT AI",
+      "shortName": "AI",
+      "url": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/ai?source=shortcut",
+      "chosenIconUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://REPLACE_WITH_YOUR_PRODUCTION_DOMAIN/",
+  "minSdkVersion": 23,
+  "orientation": "portrait-primary",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}

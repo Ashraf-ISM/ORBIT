@@ -1,0 +1,163 @@
+name: Build Android APK & Play Store AAB (TWA)
+
+# Runs entirely on GitHub's ubuntu-latest runner (JDK 17 + Android SDK pre-installed)
+# so you do NOT need Android Studio or Gradle installed on your local disk.
+# Outputs:
+#   1. orbit-android.apk      -> direct install on any Android phone
+#   2. orbit-playstore.aab    -> signed Android App Bundle for Google Play Console
+#   3. SHA-256 fingerprint    -> paste into Vercel ANDROID_SHA256_CERT_FINGERPRINTS
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: 'Deployed HTTPS domain without protocol (e.g. orbit.yourdomain.com or orbit.vercel.app)'
+        required: true
+        type: string
+      package_id:
+        description: 'Android applicationId / package name (must stay permanent on Google Play)'
+        required: true
+        default: 'com.orbitpos.app'
+        type: string
+      version_name:
+        description: 'Human-readable version name (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+        type: string
+      version_code:
+        description: 'Integer version code (must increment by +1 for every Play Store upload)'
+        required: true
+        default: '1'
+        type: string
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17 (required by Bubblewrap / Android Gradle Plugin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Google Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Configure Bubblewrap SDK paths
+        run: |
+          mkdir -p ~/.bubblewrap
+          cat > ~/.bubblewrap/config.json <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+
+      - name: Prepare signing keystore (Production Secret or Test Keystore)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p android/twa-project
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "Using production signing keystore from GitHub Secrets."
+            echo "$KEYSTORE_B64" | base64 -d > android/twa-project/android.keystore
+            echo "mode=production" >> "$GITHUB_OUTPUT"
+            ALIAS="${KEY_ALIAS:-orbit}"
+            STORE_PASS="$KEYSTORE_PASS"
+            K_PASS="${KEY_PASS:-$KEYSTORE_PASS}"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set — generating a temporary test signing key. Do NOT upload temporary-signed builds to Google Play production."
+            ALIAS="orbit"
+            STORE_PASS="orbit-temp-test-pass"
+            K_PASS="orbit-temp-test-pass"
+            keytool -genkeypair -v \
+              -keystore android/twa-project/android.keystore \
+              -alias "$ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASS" -keypass "$K_PASS" \
+              -dname "CN=ORBIT App, OU=Mobile, O=ORBIT, L=India, S=India, C=IN"
+            echo "mode=test" >> "$GITHUB_OUTPUT"
+          fi
+
+          SHA256=$(keytool -list -v -keystore android/twa-project/android.keystore -alias "$ALIAS" -storepass "$STORE_PASS" | awk '/SHA256:/ {print $2; exit}')
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "alias=$ALIAS" >> "$GITHUB_OUTPUT"
+          echo "::add-mask::$STORE_PASS"
+          echo "::add-mask::$K_PASS"
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=$K_PASS" >> "$GITHUB_ENV"
+
+      - name: Render twa-manifest.json for target host
+        env:
+          INPUT_HOST: ${{ inputs.host }}
+          INPUT_PKG: ${{ inputs.package_id }}
+          INPUT_VER_NAME: ${{ inputs.version_name }}
+          INPUT_VER_CODE: ${{ inputs.version_code }}
+          KEY_ALIAS_OUT: ${{ steps.keystore.outputs.alias }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const host = process.env.INPUT_HOST.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+            const tpl = JSON.parse(fs.readFileSync("android/twa-manifest.template.json", "utf8"));
+            const jsonStr = JSON.stringify(tpl)
+              .replaceAll("REPLACE_WITH_YOUR_PRODUCTION_DOMAIN", host);
+            const cfg = JSON.parse(jsonStr);
+            cfg.packageId = process.env.INPUT_PKG.trim();
+            cfg.appVersionName = process.env.INPUT_VER_NAME.trim();
+            cfg.appVersion = process.env.INPUT_VER_NAME.trim();
+            cfg.appVersionCode = Number(process.env.INPUT_VER_CODE) || 1;
+            cfg.signingKey.alias = process.env.KEY_ALIAS_OUT;
+            fs.writeFileSync("android/twa-project/twa-manifest.json", JSON.stringify(cfg, null, 2));
+          '
+
+      - name: Generate Android Gradle project & compile APK + Play Store AAB
+        working-directory: android/twa-project
+        run: |
+          bubblewrap update --skipVersionUpgrade --skipPwaValidation
+          bubblewrap build
+
+      - name: Stage release artifacts
+        run: |
+          mkdir -p dist-android
+          cp android/twa-project/app-release-signed.apk dist-android/orbit-android.apk
+          cp android/twa-project/app-release-bundle.aab dist-android/orbit-playstore.aab
+
+      - name: Write SHA-256 verification summary
+        run: |
+          {
+            echo "## ORBIT Android Build Complete"
+            echo ""
+            echo "- **Signing mode:** \`${{ steps.keystore.outputs.mode }}\`"
+            echo "- **Package ID:** \`${{ inputs.package_id }}\`"
+            echo "- **Host:** \`https://${{ inputs.host }}\`"
+            echo "- **Version:** \`${{ inputs.version_name }}\` (code \`${{ inputs.version_code }}\`)"
+            echo ""
+            echo "### Digital Asset Links (remove Chrome address bar)"
+            echo "Add this SHA-256 fingerprint to your hosting environment variable \`ANDROID_SHA256_CERT_FINGERPRINTS\`:"
+            echo ""
+            echo "\`\`\`text"
+            echo "${{ steps.keystore.outputs.sha256 }}"
+            echo "\`\`\`"
+            echo ""
+            echo "When uploading to **Google Play Console**, also append the **App Signing Key Certificate SHA-256** from Play Console -> Setup -> App signing (comma-separated)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK & Play Store AAB artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-android-${{ inputs.version_name }}-b${{ inputs.version_code }}
+          path: dist-android/
+          retention-days: 30

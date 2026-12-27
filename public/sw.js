@@ -1,9 +1,16 @@
 // ORBIT Static-Only Service Worker (ADR-09).
 // Security invariant: NEVER cache authenticated dynamic HTML pages or API responses
 // to preserve CSP integrity and prevent stale cross-session HTML.
-const CACHE_NAME = 'orbit-static-v1';
+const CACHE_NAME = 'orbit-static-v2';
 const OFFLINE_URL = '/offline';
-const PRECACHE_URLS = [OFFLINE_URL, '/icons/orbit-icon.svg', '/icons/orbit-maskable.svg'];
+const PRECACHE_URLS = [
+  OFFLINE_URL,
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/orbit-icon.svg',
+  '/icons/orbit-maskable.svg',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

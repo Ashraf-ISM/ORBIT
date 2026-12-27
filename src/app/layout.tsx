@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { Toaster } from 'sonner';
 import { THEME_COOKIE_NAME } from '@/config/legal';
 import { ThemeProvider } from '@/components/shared/theme-provider';
+import { PwaRegistrar } from '@/components/shared/pwa-registrar';
 import type { ThemePref } from '@/types/database';
 import './globals.css';
 
@@ -27,9 +28,17 @@ export const metadata: Metadata = {
   description:
     'One intelligent workspace to organize your money, time, goals, knowledge, and personal growth.',
   applicationName: 'ORBIT',
+  icons: {
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/icons/orbit-icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'ORBIT',
   },
 };
@@ -37,9 +46,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8f9fc' },
-    { media: '(prefers-color-scheme: dark)', color: '#1b1d24' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f7fc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e142c' },
   ],
 };
 
@@ -69,6 +79,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-dvh bg-background font-sans text-text-primary antialiased">
         <ThemeProvider initialTheme={initialTheme}>
+          <PwaRegistrar />
           {children}
           <Toaster position="bottom-right" richColors closeButton />
         </ThemeProvider>

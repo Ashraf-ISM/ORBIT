@@ -19,6 +19,7 @@ import {
   Plus,
   Search,
   Settings,
+  Smartphone,
   Sparkles,
   Sprout,
   Sun,
@@ -396,7 +397,7 @@ export function AppShell({
       {/* Mobile Frosted Bottom Navigation (< lg) */}
       <nav
         aria-label="Mobile primary"
-        className="orbit-glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 lg:hidden"
+        className="orbit-glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {mobilePrimaryItems.map((item) => {
@@ -478,6 +479,16 @@ export function AppShell({
                   </li>
                 );
               })}
+              <li>
+                <Link
+                  href="/download"
+                  onClick={() => setMoreOpen(false)}
+                  className="orbit-glass orbit-glass-hover flex min-h-11 items-center gap-2.5 rounded-[12px] px-3 text-[0.875rem] font-medium text-text-primary"
+                >
+                  <Smartphone className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Install App</span>
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/settings/profile"
