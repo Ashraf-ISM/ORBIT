@@ -1,13 +1,19 @@
 'use client';
 
 import * as React from 'react';
-import { THEME_COOKIE_NAME } from '@/config/legal';
+import {
+  TEXT_SCALE_COOKIE_NAME,
+  THEME_COOKIE_NAME,
+  type TextScalePref,
+} from '@/config/legal';
 import type { ThemePref } from '@/types/database';
 
 interface ThemeContextValue {
   theme: ThemePref;
   resolvedSystem: 'light' | 'dark';
   setTheme: (theme: ThemePref) => void;
+  textScale: TextScalePref;
+  setTextScale: (scale: TextScalePref) => void;
 }
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
@@ -30,14 +36,26 @@ function applyThemeToDocument(theme: ThemePref) {
   }
 }
 
+function applyTextScaleToDocument(scale: TextScalePref) {
+  const root = document.documentElement;
+  if (scale === 'comfortable') {
+    root.removeAttribute('data-text-scale');
+  } else {
+    root.setAttribute('data-text-scale', scale);
+  }
+}
+
 export function ThemeProvider({
   initialTheme,
+  initialTextScale = 'comfortable',
   children,
 }: {
   initialTheme: ThemePref;
+  initialTextScale?: TextScalePref;
   children: React.ReactNode;
 }) {
   const [theme, setThemeState] = React.useState<ThemePref>(initialTheme);
+  const [textScale, setTextScaleState] = React.useState<TextScalePref>(initialTextScale);
   const [resolvedSystem, setResolvedSystem] = React.useState<'light' | 'dark'>('light');
 
   React.useEffect(() => {
@@ -52,6 +70,10 @@ export function ThemeProvider({
     applyThemeToDocument(theme);
   }, [theme]);
 
+  React.useEffect(() => {
+    applyTextScaleToDocument(textScale);
+  }, [textScale]);
+
   // Cross-tab synchronization
   React.useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -61,6 +83,13 @@ export function ThemeProvider({
           setThemeState(next);
         } else {
           setThemeState('system');
+        }
+      } else if (e.key === TEXT_SCALE_COOKIE_NAME) {
+        const next = e.newValue;
+        if (next === 'compact' || next === 'large') {
+          setTextScaleState(next);
+        } else {
+          setTextScaleState('comfortable');
         }
       }
     };
@@ -80,13 +109,29 @@ export function ThemeProvider({
         window.localStorage.setItem(THEME_COOKIE_NAME, next);
       }
     } catch {
-      // Ignore storage access errors (e.g. strict privacy modes)
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const setTextScale = React.useCallback((next: TextScalePref) => {
+    setTextScaleState(next);
+    applyTextScaleToDocument(next);
+    const maxAge = 60 * 60 * 24 * 365;
+    document.cookie = `${TEXT_SCALE_COOKIE_NAME}=${next}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+    try {
+      if (next === 'comfortable') {
+        window.localStorage.removeItem(TEXT_SCALE_COOKIE_NAME);
+      } else {
+        window.localStorage.setItem(TEXT_SCALE_COOKIE_NAME, next);
+      }
+    } catch {
+      // Ignore storage access errors
     }
   }, []);
 
   const value = React.useMemo(
-    () => ({ theme, resolvedSystem, setTheme }),
-    [theme, resolvedSystem, setTheme],
+    () => ({ theme, resolvedSystem, setTheme, textScale, setTextScale }),
+    [theme, resolvedSystem, setTheme, textScale, setTextScale],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

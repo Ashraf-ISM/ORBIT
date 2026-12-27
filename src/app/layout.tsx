@@ -2,7 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { Toaster } from 'sonner';
-import { THEME_COOKIE_NAME } from '@/config/legal';
+import {
+  TEXT_SCALE_COOKIE_NAME,
+  THEME_COOKIE_NAME,
+  type TextScalePref,
+} from '@/config/legal';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { PwaRegistrar } from '@/components/shared/pwa-registrar';
 import type { ThemePref } from '@/types/database';
@@ -58,6 +62,11 @@ function parseThemeCookie(raw: string | undefined): ThemePref {
   return 'system';
 }
 
+function parseTextScaleCookie(raw: string | undefined): TextScalePref {
+  if (raw === 'compact' || raw === 'comfortable' || raw === 'large') return raw;
+  return 'comfortable';
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -65,12 +74,14 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies();
   const initialTheme = parseThemeCookie(cookieStore.get(THEME_COOKIE_NAME)?.value);
+  const initialTextScale = parseTextScaleCookie(cookieStore.get(TEXT_SCALE_COOKIE_NAME)?.value);
   const colorSchemeMeta = initialTheme === 'system' ? 'light dark' : initialTheme;
 
   return (
     <html
       lang="en"
       data-theme={initialTheme === 'system' ? undefined : initialTheme}
+      data-text-scale={initialTextScale === 'comfortable' ? undefined : initialTextScale}
       className={`${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
@@ -78,7 +89,7 @@ export default async function RootLayout({
         <meta name="color-scheme" content={colorSchemeMeta} />
       </head>
       <body className="min-h-dvh bg-background font-sans text-text-primary antialiased">
-        <ThemeProvider initialTheme={initialTheme}>
+        <ThemeProvider initialTheme={initialTheme} initialTextScale={initialTextScale}>
           <PwaRegistrar />
           {children}
           <Toaster position="bottom-right" richColors closeButton />

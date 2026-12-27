@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="orbit-ambient-canvas relative flex min-h-dvh flex-col overflow-x-clip text-text-primary">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-40 -right-40 h-[34rem] w-[34rem] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-violet-500/15 blur-2xl dark:border-sky-300/20 dark:from-sky-400/20 dark:via-indigo-500/15 dark:to-violet-600/20"
+        className="pointer-events-none fixed -top-40 -right-40 hidden h-[34rem] w-[34rem] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-violet-500/15 md:block dark:border-sky-300/20 dark:from-sky-400/20 dark:via-indigo-500/15 dark:to-violet-600/20"
       />
       <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content

@@ -87,14 +87,10 @@ const PREVIEW_BARS = [
 export default function LandingPage() {
   return (
     <div className="orbit-ambient-canvas relative flex min-h-dvh flex-col overflow-x-clip text-text-primary">
-      {/* Ambient orbital horizon rings */}
+      {/* Zero-blur desktop-only ambient orbital horizon ring (fast mobile GPU) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-56 -right-44 h-[42rem] w-[42rem] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-500/18 via-indigo-500/14 to-violet-600/18 blur-2xl dark:border-sky-300/25 dark:from-sky-400/24 dark:via-indigo-500/18 dark:to-violet-600/25"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -bottom-52 -left-40 h-[34rem] w-[34rem] rounded-full bg-gradient-to-tr from-violet-500/14 via-indigo-500/10 to-transparent blur-3xl dark:from-violet-600/22 dark:via-indigo-500/14"
+        className="pointer-events-none fixed -top-56 -right-44 hidden h-[42rem] w-[42rem] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-500/16 via-indigo-500/12 to-violet-600/16 lg:block dark:border-sky-300/25 dark:from-sky-400/22 dark:via-indigo-500/16 dark:to-violet-600/22"
       />
 
       <a href="#main-content" className="skip-link visually-hidden">

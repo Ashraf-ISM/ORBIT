@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -33,12 +34,29 @@ import { useOrbitTheme } from '@/components/shared/theme-provider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { signOutAction } from '@/features/auth/server/actions';
-import { GlobalSearchDialog } from '@/features/search/components/global-search-dialog';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
-import { QuickAddDialog } from '@/features/dashboard/components/quick-add-dialog';
-import { ContextualAiPanel } from '@/features/ai/components/contextual-ai-panel';
 import type { NotificationRow } from '@/features/notifications/server/queries';
 import { cn } from '@/lib/utils/cn';
+
+const GlobalSearchDialog = dynamic(
+  () =>
+    import('@/features/search/components/global-search-dialog').then(
+      (mod) => mod.GlobalSearchDialog,
+    ),
+  { ssr: false },
+);
+
+const QuickAddDialog = dynamic(
+  () =>
+    import('@/features/dashboard/components/quick-add-dialog').then((mod) => mod.QuickAddDialog),
+  { ssr: false },
+);
+
+const ContextualAiPanel = dynamic(
+  () =>
+    import('@/features/ai/components/contextual-ai-panel').then((mod) => mod.ContextualAiPanel),
+  { ssr: false },
+);
 
 const ICON_MAP: Record<NavIconName, React.ComponentType<{ className?: string }>> = {
   LayoutGrid,
@@ -78,6 +96,30 @@ export function AppShell({
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [quickAddOpen, setQuickAddOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [pendingNav, setPendingNav] = React.useState<{ target: string; from: string } | null>(null);
+
+  // Pure derived navigation state — clears automatically as soon as pathname updates
+  const activePendingHref =
+    pendingNav && pendingNav.from === pathname && pendingNav.target !== pathname
+      ? pendingNav.target
+      : null;
+
+  const beginNav = (href: string) => {
+    if (href === pathname) return;
+    setPendingNav({ target: href, from: pathname });
+  };
+
+  // Global Cmd/Ctrl+K shortcut stays active even while GlobalSearchDialog is lazily loaded
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const effectiveDark = theme === 'dark' || (theme === 'system' && resolvedSystem === 'dark');
 
@@ -101,7 +143,12 @@ export function AppShell({
     [],
   );
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string) => {
+    if (activePendingHref) {
+      return activePendingHref === href || activePendingHref.startsWith(`${href}/`);
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -110,13 +157,22 @@ export function AppShell({
 
   return (
     <div className="orbit-ambient-canvas relative flex min-h-dvh flex-col overflow-x-clip text-text-primary">
-      {/* Subtle decorative cosmic orbital light arc behind frosted glass (zero pointer events) */}
+      {/* Instant top route progress bar on tab/link tap */}
+      {activePendingHref ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] overflow-hidden"
+        >
+          <div className="orbit-route-progress h-full w-full bg-gradient-to-r from-sky-400 via-indigo-500 to-violet-500" />
+        </div>
+      ) : null}
+
+      {/* Zero-blur desktop-only cosmic orbital light arc (keeps Android GPUs at 60/120fps) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden lg:block"
       >
-        <div className="absolute -right-28 -top-36 h-[420px] w-[420px] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-400/18 via-indigo-500/16 to-violet-500/10 blur-[2px] shadow-[0_0_90px_18px_rgb(99_102_241/0.22)]" />
-        <div className="absolute -left-24 top-1/3 h-[340px] w-[340px] rounded-full bg-violet-500/12 blur-[90px]" />
+        <div className="absolute -right-28 -top-36 h-[420px] w-[420px] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-400/16 via-indigo-500/14 to-violet-500/10" />
       </div>
 
       <a href="#main-content" className="skip-link visually-hidden">
@@ -168,6 +224,7 @@ export function AppShell({
                   <li key={item.id}>
                     <Link
                       href={item.href}
+                      onClick={() => beginNav(item.href)}
                       aria-current={active ? 'page' : undefined}
                       title={sidebarCollapsed ? item.label : undefined}
                       className={cn(
@@ -394,10 +451,10 @@ export function AppShell({
         ) : null}
       </div>
 
-      {/* Mobile Frosted Bottom Navigation (< lg) */}
+      {/* Mobile Frosted Bottom Navigation (< lg) — Native-Sized Touch Targets & Instant Feedback */}
       <nav
         aria-label="Mobile primary"
-        className="orbit-glass fixed inset-x-0 bottom-0 z-40 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="orbit-glass-bottombar fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {mobilePrimaryItems.map((item) => {
@@ -407,14 +464,23 @@ export function AppShell({
               <li key={item.id}>
                 <Link
                   href={item.href}
+                  prefetch
+                  onClick={() => beginNav(item.href)}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] font-medium transition-colors',
+                    'flex min-h-[60px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[0.75rem] font-semibold transition-colors active:scale-95',
                     active ? 'text-primary' : 'text-text-secondary',
                   )}
                 >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                  <span>{item.shortLabel}</span>
+                  <span
+                    className={cn(
+                      'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+                      active && 'orbit-nav-active text-primary dark:text-white',
+                    )}
+                  >
+                    <Icon className="h-[20px] w-[20px]" aria-hidden="true" />
+                  </span>
+                  <span className="leading-none">{item.shortLabel}</span>
                 </Link>
               </li>
             );
@@ -426,12 +492,19 @@ export function AppShell({
               aria-controls="mobile-more-sheet"
               onClick={() => setMoreOpen((v) => !v)}
               className={cn(
-                'flex min-h-14 w-full cursor-pointer flex-col items-center justify-center gap-0.5 px-1 text-[0.6875rem] font-medium',
+                'flex min-h-[60px] w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 py-1.5 text-[0.75rem] font-semibold active:scale-95',
                 moreOpen ? 'text-primary' : 'text-text-secondary',
               )}
             >
-              <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
-              <span>More</span>
+              <span
+                className={cn(
+                  'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+                  moreOpen && 'orbit-nav-active text-primary dark:text-white',
+                )}
+              >
+                <MoreHorizontal className="h-[20px] w-[20px]" aria-hidden="true" />
+              </span>
+              <span className="leading-none">More</span>
             </button>
           </li>
         </ul>
@@ -514,8 +587,8 @@ export function AppShell({
           </div>
         </div>
       ) : null}
-      <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
-      <QuickAddDialog open={quickAddOpen} onOpenChange={setQuickAddOpen} />
+      {searchOpen ? <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} /> : null}
+      {quickAddOpen ? <QuickAddDialog open={quickAddOpen} onOpenChange={setQuickAddOpen} /> : null}
     </div>
   );
 }

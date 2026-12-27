@@ -60,7 +60,7 @@ export default function DownloadAppPage() {
     <div className="orbit-ambient-canvas relative flex min-h-dvh flex-col overflow-x-clip text-text-primary">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-48 -right-40 h-[36rem] w-[36rem] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-violet-500/18 blur-2xl dark:border-sky-300/20 dark:from-sky-400/22 dark:via-indigo-500/16 dark:to-violet-600/22"
+        className="pointer-events-none fixed -top-48 -right-40 hidden h-[36rem] w-[36rem] rounded-full border border-indigo-400/20 bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-violet-500/18 lg:block dark:border-sky-300/20 dark:from-sky-400/22 dark:via-indigo-500/16 dark:to-violet-600/22"
       />
 
       <a href="#main-content" className="skip-link visually-hidden">

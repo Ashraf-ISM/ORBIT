@@ -181,11 +181,22 @@
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-2: 0 2px 8px rgb(0 0 0 / 0.06);
   --shadow-3: 0 8px 24px rgb(0 0 0 / 0.1);
-  --duration-fast: 140ms;
-  --duration-base: 220ms;
-  --duration-slow: 340ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+
+  /*
+   * === ORBIT TYPOGRAPHY & MOBILE PERFORMANCE TUNING ===
+   * Edit these tokens to adjust global text scale or glass blur across desktop & Android:
+   *  - --font-root-desktop / --font-root-mobile control all `rem` sizes app-wide.
+   *  - --glass-blur-desktop / --glass-blur-mobile-bar control GPU backdrop blur radius.
+   */
+  --font-root-desktop: 16px;
+  --font-root-mobile: 17.5px;
+  --glass-blur-desktop: 18px;
+  --glass-blur-mobile-bar: 10px;
 
   accent-color: var(--primary);
 }
@@ -349,32 +360,74 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Base typography & scroll hygiene */
+/* Base typography, touch responsiveness & scroll hygiene */
 html {
+  font-size: var(--font-root-desktop);
   scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Mobile-first readable typography: larger root rem on phones (< 768px) */
+@media (max-width: 767px) {
+  html {
+    font-size: var(--font-root-mobile);
+  }
+}
+
+/* User-selectable Display Text Size (Settings -> Appearance) */
+html[data-text-scale="compact"] {
+  font-size: 15px;
+}
+
+html[data-text-scale="large"] {
+  font-size: 18px;
+}
+
+@media (max-width: 767px) {
+  html[data-text-scale="compact"] {
+    font-size: 16px;
+  }
+
+  html[data-text-scale="large"] {
+    font-size: 19.5px;
+  }
 }
 
 body {
   background-color: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Reusable ORBIT Glassmorphism Surfaces (Dark + Light adaptive) */
+/* Zero-delay native-feeling touch response on Android/iOS */
+a,
+button,
+input,
+select,
+textarea,
+summary,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Reusable ORBIT Glassmorphism Surfaces (Desktop rich blur + Mobile 60/120fps GPU profile) */
 .orbit-glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(155%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(155%);
+  contain: layout style;
   transition:
     border-color var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard);
+    box-shadow var(--duration-base) var(--ease-standard);
 }
 
 .orbit-glass-hover:hover {
@@ -386,47 +439,59 @@ body {
   background: var(--glass-kpi-blue);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  contain: layout style;
 }
 
 .orbit-glass-kpi-emerald {
   background: var(--glass-kpi-emerald);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  contain: layout style;
 }
 
 .orbit-glass-kpi-rose {
   background: var(--glass-kpi-rose);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  contain: layout style;
 }
 
 .orbit-glass-kpi-violet {
   background: var(--glass-kpi-violet);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  contain: layout style;
 }
 
 .orbit-glass-sidebar {
   background: var(--glass-sidebar-bg);
   border-right: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
 .orbit-glass-topbar {
   background: var(--glass-topbar-bg);
   border-bottom: 1px solid var(--glass-border);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(160%);
+}
+
+.orbit-glass-bottombar {
+  background: var(--glass-bg-strong);
+  border-top: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), 0 -8px 24px -10px rgb(2 6 23 / 0.32);
+  backdrop-filter: blur(var(--glass-blur-mobile-bar)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-mobile-bar)) saturate(145%);
 }
 
 .orbit-nav-active {
@@ -439,27 +504,68 @@ body {
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(var(--glass-blur-desktop)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-desktop)) saturate(165%);
 }
 
 .orbit-glass-subtle {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .orbit-glass-pill {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim);
-  backdrop-filter: blur(14px) saturate(155%);
-  -webkit-backdrop-filter: blur(14px) saturate(155%);
+}
+
+/*
+ * Fast Mobile GPU Profile (< 1024px):
+ * Eliminates nested multi-card Gaussian backdrop-filter readbacks during Android scroll
+ * while keeping crisp frosted specular rims, tinted glass gradients, and blurred navigation bars.
+ */
+@media (max-width: 1023px) {
+  .orbit-glass,
+  .orbit-glass-strong,
+  .orbit-glass-kpi-blue,
+  .orbit-glass-kpi-emerald,
+  .orbit-glass-kpi-rose,
+  .orbit-glass-kpi-violet,
+  .orbit-btn-glass,
+  .orbit-glass-input {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .orbit-glass {
+    background: var(--glass-bg-strong);
+  }
+
+  .orbit-glass-topbar {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(var(--glass-blur-mobile-bar)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-mobile-bar)) saturate(140%);
+  }
+}
+
+/* Instant route-transition top shimmer bar */
+@keyframes orbit-route-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(-15%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.orbit-route-progress {
+  animation: orbit-route-bar 700ms var(--ease-standard) forwards;
 }
 
 .orbit-btn-primary {
@@ -542,14 +648,20 @@ body {
   }
 }
 
-/* Cosmic ambient canvas behind glassmorphism workspace (light & dark tuned) */
+/* Cosmic ambient canvas behind glassmorphism workspace (scroll-safe on mobile GPUs) */
 .orbit-ambient-canvas {
   background-color: var(--background);
   background-image:
     radial-gradient(62% 52% at 88% 8%, rgb(99 102 241 / 0.16), transparent 68%),
     radial-gradient(48% 46% at 10% 42%, rgb(139 92 246 / 0.12), transparent 72%),
     radial-gradient(50% 44% at 82% 88%, rgb(56 189 248 / 0.1), transparent 70%);
-  background-attachment: fixed;
+  background-attachment: scroll;
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .orbit-ambient-canvas {
+    background-attachment: fixed;
+  }
 }
 
 :root[data-theme="dark"] .orbit-ambient-canvas {
