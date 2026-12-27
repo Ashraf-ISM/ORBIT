@@ -45,15 +45,15 @@ export function PricingTableClient({
           <div
             role="group"
             aria-label="Billing interval"
-            className="inline-flex items-center rounded-[12px] border border-border bg-surface-sunken p-1"
+            className="orbit-glass-pill inline-flex items-center rounded-[13px] p-1"
           >
             <button
               type="button"
               onClick={() => setInterval('month')}
               className={cn(
-                'rounded-[9px] px-4 py-1.5 text-sm font-medium transition-colors',
+                'rounded-[9px] px-4 py-1.5 text-sm font-medium transition-all cursor-pointer',
                 interval === 'month'
-                  ? 'bg-surface text-text-primary shadow-xs'
+                  ? 'orbit-nav-active text-primary dark:text-white'
                   : 'text-text-secondary hover:text-text-primary',
               )}
             >
@@ -63,9 +63,9 @@ export function PricingTableClient({
               type="button"
               onClick={() => setInterval('year')}
               className={cn(
-                'inline-flex items-center gap-2 rounded-[9px] px-4 py-1.5 text-sm font-medium transition-colors',
+                'inline-flex items-center gap-2 rounded-[9px] px-4 py-1.5 text-sm font-medium transition-all cursor-pointer',
                 interval === 'year'
-                  ? 'bg-surface text-text-primary shadow-xs'
+                  ? 'orbit-nav-active text-primary dark:text-white'
                   : 'text-text-secondary hover:text-text-primary',
               )}
             >
@@ -80,15 +80,15 @@ export function PricingTableClient({
             <div
               role="group"
               aria-label="Billing currency"
-              className="inline-flex items-center rounded-[12px] border border-border bg-surface-sunken p-1"
+              className="orbit-glass-pill inline-flex items-center rounded-[13px] p-1"
             >
               <button
                 type="button"
                 onClick={() => setCurrencyRegion('INR')}
                 className={cn(
-                  'rounded-[9px] px-3 py-1.5 text-sm font-medium transition-colors',
+                  'rounded-[9px] px-3 py-1.5 text-sm font-medium transition-all cursor-pointer',
                   currencyRegion === 'INR'
-                    ? 'bg-surface text-text-primary shadow-xs'
+                    ? 'orbit-nav-active text-primary dark:text-white'
                     : 'text-text-secondary hover:text-text-primary',
                 )}
               >
@@ -98,9 +98,9 @@ export function PricingTableClient({
                 type="button"
                 onClick={() => setCurrencyRegion('USD')}
                 className={cn(
-                  'rounded-[9px] px-3 py-1.5 text-sm font-medium transition-colors',
+                  'rounded-[9px] px-3 py-1.5 text-sm font-medium transition-all cursor-pointer',
                   currencyRegion === 'USD'
-                    ? 'bg-surface text-text-primary shadow-xs'
+                    ? 'orbit-nav-active text-primary dark:text-white'
                     : 'text-text-secondary hover:text-text-primary',
                 )}
               >
@@ -127,8 +127,8 @@ export function PricingTableClient({
             <Card
               key={plan.id}
               className={cn(
-                'flex flex-col justify-between',
-                isRecommended && 'border-primary ring-1 ring-primary/30',
+                'orbit-glass-hover flex flex-col justify-between',
+                isRecommended && 'orbit-glass-kpi-violet border-primary/50 ring-1 ring-primary/30',
               )}
             >
               <div>
@@ -256,7 +256,7 @@ export function PricingTableClient({
         </CardContent>
       </Card>
 
-      <div className="flex items-start gap-2.5 rounded-[12px] border border-border bg-surface p-4 text-xs text-text-secondary">
+      <div className="orbit-glass flex items-start gap-2.5 rounded-[16px] p-4 text-xs text-text-secondary">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         <p>
           Payments are processed securely via Razorpay Subscriptions (UPI Autopay &amp; cards,

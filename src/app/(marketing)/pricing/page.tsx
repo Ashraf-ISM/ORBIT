@@ -4,6 +4,7 @@ import { getSessionUser } from '@/lib/auth/session';
 import { listMultiCurrencyPricingCatalog } from '@/features/billing/server/queries';
 import { PricingTableClient } from '@/features/billing/components/pricing-table-client';
 import { OrbitLogo } from '@/components/shared/orbit-logo';
+import { ThemeToggleButton } from '@/components/shared/theme-toggle-button';
 import { Badge } from '@/components/ui/badge';
 
 export const metadata: Metadata = {
@@ -15,17 +16,18 @@ export default async function PricingPage() {
   const [catalog, user] = await Promise.all([listMultiCurrencyPricingCatalog(), getSessionUser()]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-text-primary">
-      <header className="border-b border-border bg-surface">
+    <div className="orbit-ambient-canvas flex min-h-dvh flex-col text-text-primary">
+      <header className="orbit-glass-topbar sticky top-0 z-20">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" aria-label="ORBIT Home">
-            <OrbitLogo size={24} />
+            <OrbitLogo size={26} />
           </Link>
-          <nav aria-label="Public" className="flex items-center gap-3">
+          <nav aria-label="Public" className="flex items-center gap-2.5">
+            <ThemeToggleButton className="h-9 w-9" />
             {user ? (
               <Link
                 href="/settings/billing"
-                className="inline-flex min-h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-medium text-primary-foreground"
+                className="orbit-btn-primary inline-flex min-h-9 items-center rounded-[10px] px-4 text-sm font-medium"
               >
                 Manage Billing
               </Link>
@@ -33,13 +35,13 @@ export default async function PricingPage() {
               <>
                 <Link
                   href="/login"
-                  className="inline-flex min-h-10 items-center rounded-[10px] px-3 text-sm font-medium text-text-primary hover:bg-surface-sunken"
+                  className="orbit-btn-glass inline-flex min-h-9 items-center rounded-[10px] px-3.5 text-sm font-medium"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex min-h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-medium text-primary-foreground"
+                  className="orbit-btn-primary inline-flex min-h-9 items-center rounded-[10px] px-4 text-sm font-medium"
                 >
                   Get started
                 </Link>
@@ -68,7 +70,7 @@ export default async function PricingPage() {
         />
       </main>
 
-      <footer className="border-t border-border bg-surface py-6">
+      <footer className="orbit-glass-topbar border-t border-b-0 py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-text-secondary sm:px-6">
           <span>© {new Date().getFullYear()} ORBIT.</span>
           <div className="flex flex-wrap items-center gap-4">

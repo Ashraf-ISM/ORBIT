@@ -11,8 +11,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           className={cn(
-            'min-h-11 w-full appearance-none rounded-[10px] border border-border-strong bg-surface py-2 pr-10 pl-3.5 text-[max(1rem,0.9375rem)] text-text-primary transition-colors',
-            'hover:border-text-secondary disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:opacity-60',
+            'orbit-glass-input min-h-11 w-full appearance-none rounded-[11px] border py-2 pr-10 pl-3.5 text-[max(1rem,0.9375rem)] text-text-primary transition-all',
+            'disabled:cursor-not-allowed disabled:opacity-60',
             'aria-[invalid=true]:border-danger',
             className,
           )}

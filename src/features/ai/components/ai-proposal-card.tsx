@@ -152,11 +152,16 @@ export function AiProposalCard({
   const isPending = status === 'pending';
 
   return (
-    <Card className="border-accent-ai/30 bg-surface-raised">
+    <Card className="orbit-glass-kpi-violet border-violet-400/45 shadow-[0_0_28px_-8px_rgb(139_92_246/0.32)]">
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-accent-ai" aria-hidden="true" />
-          <CardTitle className="text-[0.9375rem]">{TOOL_TITLES[proposal.tool_name]}</CardTitle>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-violet-400/35 bg-violet-500/15 text-accent-ai"
+            aria-hidden="true"
+          >
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <CardTitle className="text-[1rem]">{TOOL_TITLES[proposal.tool_name]}</CardTitle>
         </div>
         <Badge
           variant={
@@ -203,7 +208,7 @@ export function AiProposalCard({
             </div>
 
             {isPending ? (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="orbit-glass-subtle grid gap-3 rounded-[14px] p-4 sm:grid-cols-2">
                 <div className="space-y-1">
                   <Label htmlFor={`prop-amt-${proposal.id}`}>
                     Amount ({String(payload.currency ?? 'INR')})

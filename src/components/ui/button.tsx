@@ -4,18 +4,17 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-[10px] font-medium transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] select-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer whitespace-nowrap',
+  'inline-flex items-center justify-center gap-2 rounded-[11px] font-medium transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] select-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer whitespace-nowrap',
   {
     variants: {
       variant: {
-        primary:
-          'bg-primary text-primary-foreground hover:opacity-92 active:opacity-85 shadow-[var(--shadow-1)]',
-        secondary:
-          'bg-surface text-text-primary border border-border hover:bg-surface-sunken active:bg-surface-sunken',
-        ghost: 'bg-transparent text-text-secondary hover:bg-surface-sunken hover:text-text-primary',
+        primary: 'orbit-btn-primary active:scale-[0.99]',
+        secondary: 'orbit-btn-glass active:scale-[0.99]',
+        ghost:
+          'bg-transparent text-text-secondary hover:bg-[var(--glass-bg-subtle)] hover:text-text-primary',
         destructive:
           'bg-danger text-danger-foreground hover:opacity-92 active:opacity-85 shadow-[var(--shadow-1)]',
-        ai: 'bg-accent-ai text-accent-ai-foreground hover:opacity-92 active:opacity-85 shadow-[var(--shadow-1)]',
+        ai: 'orbit-btn-ai active:scale-[0.99]',
         link: 'bg-transparent text-primary underline-offset-4 hover:underline px-0 min-h-0',
       },
       size: {

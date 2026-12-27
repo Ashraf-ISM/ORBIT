@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { ShieldCheck } from 'lucide-react';
 import { z } from 'zod';
 import { requireWorkspaceContext } from '@/lib/auth/session';
 import { PageHeader } from '@/components/shared/page-header';
+import { Badge } from '@/components/ui/badge';
 import { getAiWorkspaceData } from '@/features/ai/server/queries';
 import { AiWorkspaceClient } from '@/features/ai/components/ai-workspace-client';
 
@@ -25,7 +27,13 @@ export default async function AiPage({
     <div className="space-y-6">
       <PageHeader
         title="ORBIT AI"
-        description="Permission-scoped assistant with read tools, natural-language drafts, and mandatory human confirmation before writes."
+        description="Your private, permission-scoped assistant with read tools, natural-language drafts, and mandatory human confirmation before writes."
+        actions={
+          <Badge variant="ai" className="px-3 py-1 text-xs">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Preview &amp; Confirm
+          </Badge>
+        }
       />
       <AiWorkspaceClient
         key={data.activeConversationId ?? 'new'}

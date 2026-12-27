@@ -947,7 +947,18 @@ export async function getFinanceMonthlyTrend(months = 6): Promise<MonthlyCashflo
   }));
 }
 
+export interface CategoryBreakdownItem {
+  currency: string;
+  categoryId: string | null;
+  categoryName: string;
+  categoryColor: string;
+  isDebtRepayment: boolean;
+  totalAmount: DecimalString;
+  txCount: number;
+}
+
 export async function getFinanceOverview(todayLocal: string) {
+  const supabase = await createSupabaseServerClient();
   const [yearStr, monthStr] = todayLocal.split('-');
   const year = Number(yearStr ?? 2026);
   const month = Number(monthStr ?? 1);
@@ -955,16 +966,43 @@ export async function getFinanceOverview(todayLocal: string) {
   const monthStart = `${year}-${String(month).padStart(2, '0')}-01`;
   const monthEnd = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
 
-  const [accounts, loans, monthlySummary, savingsGoals, upcomingPayments, recentTx, budgets] =
-    await Promise.all([
-      listAccountsWithBalances(true),
-      listLoans(),
-      getFinancePeriodSummary(monthStart, monthEnd),
-      listSavingsGoals(),
-      getUpcomingPayments(todayLocal, 7),
-      listTransactions({ limit: 8 }),
-      listBudgetsWithStatus(),
-    ]);
+  const [
+    accounts,
+    loans,
+    monthlySummary,
+    savingsGoals,
+    upcomingPayments,
+    recentTx,
+    budgets,
+    expenseBreakdownRes,
+    monthlyTrend,
+  ] = await Promise.all([
+    listAccountsWithBalances(true),
+    listLoans(),
+    getFinancePeriodSummary(monthStart, monthEnd),
+    listSavingsGoals(),
+    getUpcomingPayments(todayLocal, 7),
+    listTransactions({ limit: 8 }),
+    listBudgetsWithStatus(),
+    supabase.rpc('finance_category_breakdown', {
+      p_from: monthStart,
+      p_to: monthEnd,
+      p_kind: 'expense',
+    }),
+    getFinanceMonthlyTrend(6),
+  ]);
+
+  if (expenseBreakdownRes.error) throw expenseBreakdownRes.error;
+
+  const expenseBreakdown: CategoryBreakdownItem[] = (expenseBreakdownRes.data ?? []).map((r) => ({
+    currency: r.currency.trim(),
+    categoryId: r.category_id,
+    categoryName: r.category_name,
+    categoryColor: r.category_color,
+    isDebtRepayment: r.is_debt_repayment,
+    totalAmount: toDecimalString(r.total_amount),
+    txCount: Number(r.tx_count),
+  }));
 
   const liquidByCurrency = computeLiquidPositionByCurrency(
     accounts.map((a) => ({
@@ -1003,6 +1041,8 @@ export async function getFinanceOverview(todayLocal: string) {
     upcomingPayments,
     recentTransactions: recentTx.items,
     activeBudgets,
+    expenseBreakdown,
+    monthlyTrend,
   };
 }
 

@@ -29,6 +29,8 @@ export default async function FinanceOverviewPage() {
       activeLoans={overview.activeLoans}
       upcomingPayments={overview.upcomingPayments}
       recentTransactions={overview.recentTransactions}
+      expenseBreakdown={overview.expenseBreakdown}
+      monthlyTrend={overview.monthlyTrend}
     />
   );
 }

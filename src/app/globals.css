@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
 /*
  * ORBIT Design Language — OKLCH semantic design tokens + Glassmorphism surface tokens.
  * Syncs `color-scheme: light dark` to `<meta name="color-scheme">` and `data-theme`
@@ -424,6 +435,113 @@ body {
   box-shadow: var(--glass-nav-active-shadow);
 }
 
+.orbit-glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+}
+
+.orbit-glass-subtle {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.orbit-glass-pill {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim);
+  backdrop-filter: blur(14px) saturate(155%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+}
+
+.orbit-btn-primary {
+  background-color: #4355e8;
+  background-image: linear-gradient(135deg, #4355e8 0%, #5b52f0 55%, #6d46ec 100%);
+  color: #ffffff;
+  border: 1px solid rgb(165 180 252 / 0.38);
+  box-shadow:
+    0 8px 22px -6px rgb(79 70 229 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.orbit-btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 12px 26px -6px rgb(99 102 241 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.orbit-btn-ai {
+  background-color: #6d28d9;
+  background-image: linear-gradient(135deg, #5b3df0 0%, #7c3aed 55%, #6d28d9 100%);
+  color: #ffffff;
+  border: 1px solid rgb(196 181 253 / 0.42);
+  box-shadow:
+    0 8px 22px -6px rgb(124 58 237 / 0.48),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.orbit-btn-ai:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 12px 28px -6px rgb(139 92 246 / 0.58),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.orbit-btn-glass {
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--shadow-1);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+.orbit-btn-glass:hover {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border-hover);
+}
+
+.orbit-glass-input {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.orbit-glass-input:hover {
+  border-color: var(--glass-border-hover);
+}
+
+.orbit-glass-input:focus-visible {
+  border-color: var(--primary);
+}
+
+.orbit-text-gradient {
+  background-image: linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="dark"] .orbit-text-gradient {
+  background-image: linear-gradient(135deg, #93c5fd 0%, #a5b4fc 48%, #c084fc 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .orbit-text-gradient {
+    background-image: linear-gradient(135deg, #93c5fd 0%, #a5b4fc 48%, #c084fc 100%);
+  }
+}
+
 /* Cosmic ambient canvas behind glassmorphism workspace (light & dark tuned) */
 .orbit-ambient-canvas {
   background-color: var(--background);
@@ -520,6 +638,10 @@ dialog::backdrop {
 /* High contrast / Forced Colors Mode resilience */
 @media (forced-colors: active) {
   .orbit-glass,
+  .orbit-glass-strong,
+  .orbit-glass-subtle,
+  .orbit-glass-pill,
+  .orbit-btn-glass,
   .orbit-glass-kpi-blue,
   .orbit-glass-kpi-emerald,
   .orbit-glass-kpi-rose,
@@ -529,6 +651,11 @@ dialog::backdrop {
     backdrop-filter: none;
     background: Canvas;
     border-color: CanvasText;
+  }
+
+  .orbit-text-gradient {
+    background-image: none;
+    color: CanvasText;
   }
 
   :where(a:any-link, button, input, select, textarea):focus-visible {

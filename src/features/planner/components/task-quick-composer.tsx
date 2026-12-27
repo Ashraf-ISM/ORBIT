@@ -50,7 +50,7 @@ export function TaskQuickComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-2 rounded-[12px] border border-border bg-surface p-3 sm:flex-row sm:items-center"
+      className="orbit-glass flex flex-col gap-2.5 rounded-[16px] p-3 sm:flex-row sm:items-center"
     >
       <Input
         value={title}

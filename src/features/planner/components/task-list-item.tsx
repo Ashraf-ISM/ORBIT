@@ -67,7 +67,7 @@ export function TaskListItem({
   };
 
   return (
-    <div className="flex items-start justify-between gap-3 rounded-[10px] border border-border bg-surface px-3.5 py-3 transition-colors hover:border-border-strong">
+    <div className="orbit-glass-subtle flex items-start justify-between gap-3 rounded-[14px] px-3.5 py-3 transition-all hover:border-[var(--glass-border-hover)]">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <button
           type="button"
@@ -76,10 +76,10 @@ export function TaskListItem({
           aria-pressed={done}
           onClick={() => void handleToggle()}
           className={cn(
-            'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border transition-colors disabled:opacity-50',
+            'mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[7px] border transition-all disabled:opacity-50',
             done
-              ? 'border-success bg-success text-white'
-              : 'border-border-strong bg-surface hover:border-primary',
+              ? 'border-indigo-400 bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-[0_0_12px_rgb(99_102_241/0.45)]'
+              : 'border-[var(--glass-border-hover)] bg-[var(--glass-bg-strong)] hover:border-primary',
           )}
         >
           {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}

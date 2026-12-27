@@ -15,11 +15,20 @@ export type HabitLogRow = Database['public']['Tables']['habit_logs']['Row'];
 export type GoalRow = Database['public']['Tables']['goals']['Row'];
 export type GoalMilestoneRow = Database['public']['Tables']['goal_milestones']['Row'];
 
+export interface HabitWeekCell {
+  ymd: string;
+  shortDay: string;
+  status: 'done' | 'skipped' | 'none';
+  isToday: boolean;
+  isFuture: boolean;
+}
+
 export interface HabitWithStats {
   habit: HabitRow;
   todayLog: HabitLogRow | null;
   scheduledToday: boolean;
   stats: HabitStats;
+  weekMatrix: HabitWeekCell[];
 }
 
 export interface GoalWithProgress {
@@ -58,15 +67,43 @@ export async function listHabitsWithStats(
     logsByHabit.set(log.habit_id, arr);
   }
 
+  const [ty, tm, td] = todayLocal.split('-').map(Number);
+  const anchorUtc = new Date(Date.UTC(ty ?? 2026, (tm ?? 1) - 1, td ?? 1));
+  const isoDay = anchorUtc.getUTCDay() === 0 ? 7 : anchorUtc.getUTCDay();
+  const mondayOffset = 1 - isoDay;
+  const weekLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const weekDates = weekLabels.map((shortDay, idx) => {
+    const dt = new Date(anchorUtc.getTime() + (mondayOffset + idx) * 86_400_000);
+    return { ymd: dt.toISOString().slice(0, 10), shortDay };
+  });
+
   return (habits ?? []).map((habit) => {
     const habitLogs = logsByHabit.get(habit.id) ?? [];
-    const todayLog = habitLogs.find((l) => l.log_date === todayLocal) ?? null;
+    const logByDate = new Map(habitLogs.map((l) => [l.log_date, l]));
+    const todayLog = logByDate.get(todayLocal) ?? null;
     const stats = computeHabitStats(habit, habitLogs, todayLocal, weekStart, 30);
+    const weekMatrix: HabitWeekCell[] = weekDates.map(({ ymd, shortDay }) => {
+      const log = logByDate.get(ymd);
+      let status: 'done' | 'skipped' | 'none' = 'none';
+      if (log?.status === 'done' && log.count >= habit.target_count) {
+        status = 'done';
+      } else if (log?.status === 'skipped') {
+        status = 'skipped';
+      }
+      return {
+        ymd,
+        shortDay,
+        status,
+        isToday: ymd === todayLocal,
+        isFuture: ymd > todayLocal,
+      };
+    });
     return {
       habit,
       todayLog,
       scheduledToday: isHabitScheduledOn(habit, todayLocal),
       stats,
+      weekMatrix,
     };
   });
 }

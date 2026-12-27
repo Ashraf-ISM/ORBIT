@@ -52,12 +52,14 @@ export default async function AnalyticsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
+          tone="blue"
           label="Tasks Completed (7d)"
           value={String(data.plannerCounts.completedLast7Days)}
           helper={`${data.plannerCounts.openTotal} currently open (${data.plannerCounts.overdueCount} overdue)`}
           icon={<CheckSquare className="h-4 w-4" />}
         />
         <StatCard
+          tone="emerald"
           label="Habit Consistency (30d)"
           value={
             data.averageHabitConsistencyPct !== null ? `${data.averageHabitConsistencyPct}%` : '—'
@@ -66,12 +68,14 @@ export default async function AnalyticsPage() {
           icon={<Flame className="h-4 w-4" />}
         />
         <StatCard
+          tone="violet"
           label="Goals"
           value={`${data.completedGoalsCount} done`}
           helper={`${data.activeGoals.length} active`}
           icon={<Target className="h-4 w-4" />}
         />
         <StatCard
+          tone="rose"
           label="Notes Activity (7d)"
           value={String(data.notesUpdatedLast7Days)}
           helper="Notes created or edited"

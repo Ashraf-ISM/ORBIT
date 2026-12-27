@@ -39,24 +39,28 @@ export default async function CareerOverviewPage() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
+          tone="violet"
           label="Skills tracked"
           value={overview.skillsCount}
           helper={`${overview.practiceMinutes30d} min practiced in last 30d`}
           icon={<Sparkles className="h-4 w-4" />}
         />
         <StatCard
+          tone="blue"
           label="Active projects"
           value={overview.activeProjects.length}
           helper={`${overview.portfolioProjects.length} portfolio · ${overview.totalProjectsCount} total`}
           icon={<Briefcase className="h-4 w-4" />}
         />
         <StatCard
+          tone="emerald"
           label="Active interviews"
           value={overview.activeInterviewsCount}
           helper={`${overview.upcomingInterviews.length} scheduled next steps`}
           icon={<MessageSquare className="h-4 w-4" />}
         />
         <StatCard
+          tone="rose"
           label="Certifications"
           value={overview.certificationsCount}
           helper={

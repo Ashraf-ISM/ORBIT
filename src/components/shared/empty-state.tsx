@@ -13,13 +13,13 @@ export function EmptyState({ icon, title, description, action, className }: Empt
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-[14px] border border-dashed border-border bg-surface px-6 py-12 text-center',
+        'orbit-glass flex flex-col items-center justify-center rounded-[18px] border-dashed px-6 py-12 text-center',
         className,
       )}
     >
       <div
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-sunken text-text-secondary"
+        className="orbit-glass-pill flex h-12 w-12 items-center justify-center rounded-2xl text-primary"
       >
         {icon}
       </div>

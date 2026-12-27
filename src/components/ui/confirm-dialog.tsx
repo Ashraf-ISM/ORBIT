@@ -91,7 +91,7 @@ export function ConfirmDialog({
         }
         pressedOutsideRef.current = false;
       }}
-      className="m-auto w-[min(100%-2rem,28rem)] rounded-[20px] border border-border bg-surface-raised p-0 text-text-primary shadow-[var(--shadow-3)]"
+      className="orbit-glass-strong m-auto w-[min(100%-2rem,28rem)] rounded-[22px] p-0 text-text-primary"
     >
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">

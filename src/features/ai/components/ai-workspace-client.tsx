@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
+  BarChart3,
   BookOpen,
+  CalendarRange,
+  FileEdit,
   Lock,
-  MessageSquare,
   Pencil,
   Plus,
   Send,
@@ -342,14 +344,14 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 Scopes &amp; Privacy
               </Link>
-              <div className="inline-flex rounded-[10px] border border-border bg-surface-sunken p-0.5">
+              <div className="orbit-glass-pill inline-flex rounded-[12px] p-0.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('chat')}
                   className={cn(
-                    'rounded-[8px] px-3 py-1 text-xs font-medium transition-colors',
+                    'rounded-[9px] px-3 py-1.5 text-xs font-medium transition-all cursor-pointer',
                     activeTab === 'chat'
-                      ? 'bg-surface text-text-primary shadow-xs'
+                      ? 'orbit-nav-active text-primary dark:text-white'
                       : 'text-text-secondary hover:text-text-primary',
                   )}
                 >
@@ -359,9 +361,9 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                   type="button"
                   onClick={() => setActiveTab('insights')}
                   className={cn(
-                    'rounded-[8px] px-3 py-1 text-xs font-medium transition-colors',
+                    'rounded-[9px] px-3 py-1.5 text-xs font-medium transition-all cursor-pointer',
                     activeTab === 'insights'
-                      ? 'bg-surface text-text-primary shadow-xs'
+                      ? 'orbit-nav-active text-primary dark:text-white'
                       : 'text-text-secondary hover:text-text-primary',
                   )}
                 >
@@ -506,10 +508,10 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                       <li
                         key={conv.id}
                         className={cn(
-                          'rounded-[10px] border p-2 text-xs transition-colors',
+                          'rounded-[11px] border p-2 text-xs transition-all',
                           active
-                            ? 'border-primary bg-primary-soft/60'
-                            : 'border-transparent hover:bg-surface-sunken',
+                            ? 'orbit-nav-active text-primary dark:text-white'
+                            : 'border-transparent hover:bg-[var(--glass-bg-subtle)]',
                         )}
                       >
                         {renamingId === conv.id ? (
@@ -586,11 +588,11 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
           <div className="space-y-4 lg:col-span-3">
             {/* Quick Natural-Language Transaction Drafter (AI-03) */}
             {props.grantedScopes.includes('finance') ? (
-              <Card className="border-primary/25 bg-surface-raised">
+              <Card className="orbit-glass-kpi-violet border-violet-400/35">
                 <CardContent className="p-4">
-                  <form onSubmit={handleDraftNlTransaction} className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-medium text-text-primary">
-                      <Wallet className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <form onSubmit={handleDraftNlTransaction} className="space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-text-primary">
+                      <Wallet className="h-3.5 w-3.5 text-primary dark:text-indigo-300" aria-hidden="true" />
                       Natural-Language Transaction Draft (preview &amp; confirm before saving)
                     </div>
                     <div className="flex flex-col gap-2 sm:flex-row">
@@ -602,10 +604,10 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                       />
                       <Button
                         type="submit"
-                        variant="secondary"
+                        variant="ai"
                         disabled={draftingNlTx || !nlTxText.trim()}
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-accent-ai" aria-hidden="true" />
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                         {draftingNlTx ? 'Drafting…' : 'Draft preview'}
                       </Button>
                     </div>
@@ -652,11 +654,95 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                 ) : null}
 
                 {messages.length === 0 ? (
-                  <div className="space-y-4 py-4">
-                    <div className="flex items-center gap-2 text-text-primary">
-                      <MessageSquare className="h-4 w-4 text-accent-ai" aria-hidden="true" />
-                      <h2 className="text-sm font-semibold">Ask ORBIT AI about your workspace</h2>
+                  <div className="space-y-6 py-4">
+                    {/* Cosmic Glowing Orbital Ring Hero (Reference Image 3 Panel 8) */}
+                    <div className="flex flex-col items-center text-center">
+                      <div className="relative flex h-20 w-20 items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-full bg-gradient-to-tr from-sky-500/35 via-indigo-500/35 to-violet-500/40 blur-xl"
+                        />
+                        <svg
+                          viewBox="0 0 80 80"
+                          className="relative h-16 w-16"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="aiOrbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#38bdf8" />
+                              <stop offset="50%" stopColor="#6366f1" />
+                              <stop offset="100%" stopColor="#c084fc" />
+                            </linearGradient>
+                          </defs>
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="28"
+                            fill="none"
+                            stroke="url(#aiOrbGrad)"
+                            strokeWidth="4.5"
+                          />
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="20"
+                            fill="none"
+                            stroke="url(#aiOrbGrad)"
+                            strokeWidth="1.25"
+                            strokeOpacity="0.45"
+                          />
+                        </svg>
+                      </div>
+                      <h2 className="mt-3 text-lg font-bold tracking-tight text-text-primary">
+                        How can I help you today?
+                      </h2>
+                      <p className="mt-1 max-w-md text-xs text-text-secondary">
+                        Ask questions about your authorized workspace data or draft transactions,
+                        tasks, and notes with preview-and-confirm safety.
+                      </p>
                     </div>
+
+                    {/* 4 Capability Glass Cards (Reference Image 2 Panel 5) */}
+                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                      {[
+                        {
+                          icon: BarChart3,
+                          title: 'Analyze',
+                          desc: 'Understand spending & habits',
+                        },
+                        {
+                          icon: CalendarRange,
+                          title: 'Plan',
+                          desc: 'Draft tasks & schedules',
+                        },
+                        {
+                          icon: FileEdit,
+                          title: 'Draft',
+                          desc: 'Notes, reviews & summaries',
+                        },
+                        {
+                          icon: ShieldCheck,
+                          title: 'With Your Control',
+                          desc: 'Always preview & confirm',
+                        },
+                      ].map((cap) => {
+                        const Icon = cap.icon;
+                        return (
+                          <div
+                            key={cap.title}
+                            className="orbit-glass-subtle rounded-[13px] p-3"
+                          >
+                            <Icon className="h-4 w-4 text-accent-ai" aria-hidden="true" />
+                            <p className="mt-2 text-xs font-semibold text-text-primary">
+                              {cap.title}
+                            </p>
+                            <p className="mt-0.5 text-[0.75rem] text-text-secondary">{cap.desc}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Clickable Frosted Starter Prompts */}
                     <div className="grid gap-2 sm:grid-cols-2">
                       {STARTER_PROMPTS.map((prompt) => (
                         <button
@@ -664,7 +750,7 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                           type="button"
                           disabled={sending || quotaExhausted}
                           onClick={() => void handleSendChat(prompt)}
-                          className="rounded-[10px] border border-border bg-surface-sunken/40 p-3 text-left text-xs text-text-secondary transition-colors hover:border-primary/40 hover:text-text-primary"
+                          className="orbit-glass-subtle cursor-pointer rounded-[12px] p-3 text-left text-xs font-medium text-text-secondary transition-all hover:border-[var(--glass-border-hover)] hover:text-text-primary disabled:opacity-50"
                         >
                           {prompt}
                         </button>
@@ -677,13 +763,13 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                       <div
                         key={msg.id}
                         className={cn(
-                          'rounded-[14px] p-3.5 text-sm',
+                          'rounded-[16px] p-4 text-sm',
                           msg.role === 'user'
-                            ? 'ml-auto max-w-[85%] bg-primary-soft text-text-primary'
-                            : 'mr-auto max-w-[95%] border border-border bg-surface-sunken/40 text-text-primary',
+                            ? 'orbit-glass-kpi-blue ml-auto max-w-[85%] text-text-primary'
+                            : 'orbit-glass-subtle mr-auto max-w-[95%] text-text-primary',
                         )}
                       >
-                        <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-text-tertiary">
+                        <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-text-tertiary">
                           <span>{msg.role === 'user' ? 'You' : 'ORBIT AI'}</span>
                         </div>
                         {msg.role === 'assistant' ? (
@@ -693,7 +779,7 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                                 {msg.toolSummaries.map((ts, i) => (
                                   <span
                                     key={`${ts.name}-${i}`}
-                                    className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-text-secondary"
+                                    className="orbit-glass-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] text-text-secondary"
                                   >
                                     <Wrench className="h-3 w-3 text-accent-ai" aria-hidden="true" />
                                     {ts.summary}

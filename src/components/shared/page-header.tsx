@@ -20,7 +20,7 @@ export function PageHeader({ title, description, actions, className }: PageHeade
         <h1
           id="page-heading"
           tabIndex={-1}
-          className="text-[1.75rem] font-semibold leading-[1.2] tracking-tight text-text-primary outline-none"
+          className="text-[1.875rem] font-bold leading-[1.18] tracking-tight text-text-primary outline-none"
         >
           {title}
         </h1>
