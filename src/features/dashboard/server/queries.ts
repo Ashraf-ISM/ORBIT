@@ -9,7 +9,7 @@ import {
   listEventsInRange,
 } from '@/features/planner/server/queries';
 import { getNotesRecentSummary } from '@/features/vault/server/queries';
-import { getFinanceOverview } from '@/features/finance/server/queries';
+import { getFinanceMonthlyTrend, getFinanceOverview } from '@/features/finance/server/queries';
 import { getCareerOverview } from '@/features/career/server/queries';
 import { getRecentJournalSummary } from '@/features/journal/server/queries';
 import { getLatestAiInsight } from '@/features/ai/server/queries';
@@ -30,6 +30,7 @@ export async function getDashboardData(ctx: WorkspaceContext) {
     growth,
     notes,
     finance,
+    monthlyTrend,
     career,
     recentJournal,
     latestAiInsight,
@@ -40,6 +41,7 @@ export async function getDashboardData(ctx: WorkspaceContext) {
     getGrowthAnalytics(today, ctx.profile.week_start),
     getNotesRecentSummary(today),
     getFinanceOverview(today),
+    getFinanceMonthlyTrend(6).catch(() => []),
     getCareerOverview(today),
     getRecentJournalSummary(),
     getLatestAiInsight(),
@@ -78,7 +80,10 @@ export async function getDashboardData(ctx: WorkspaceContext) {
     recentNotes: notes.recent,
     notesUpdatedLast7Days: notes.updatedLast7Days,
     weeklyInsights,
-    finance,
+    finance: {
+      ...finance,
+      monthlyTrend,
+    },
     career,
     recentJournal,
     latestAiInsight,

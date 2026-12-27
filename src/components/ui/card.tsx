@@ -5,7 +5,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        'rounded-[14px] border border-border bg-surface text-text-primary shadow-[var(--shadow-1)]',
+        'orbit-glass rounded-[18px] text-text-primary',
         className,
       )}
       {...props}
@@ -40,7 +40,7 @@ export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDi
 export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('flex items-center justify-end gap-3 border-t border-border/60 px-5 py-3.5', className)}
+      className={cn('flex items-center justify-end gap-3 border-t border-border/50 px-5 py-3.5', className)}
       {...props}
     />
   );

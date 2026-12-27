@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 /*
- * ORBIT Design Language — OKLCH semantic design tokens (docs/design/05-design-system.md).
- * Follows Modern Web Guidance: `color-scheme: light dark` synced to `<meta name="color-scheme">`
- * and `light-dark()` with explicit media-query / data-theme fallbacks for zero-FOUC theming.
+ * ORBIT Design Language — OKLCH semantic design tokens + Glassmorphism surface tokens.
+ * Syncs `color-scheme: light dark` to `<meta name="color-scheme">` and `data-theme`
+ * with explicit media-query fallbacks for zero-FOUC dark & light theming.
  */
 
 :root {
   color-scheme: light dark;
 
-  /* Light raw palette */
-  --bg-light: oklch(0.985 0.002 260);
+  /* Light raw palette (WCAG 2.2 AA/AAA verified via tests/unit/design-tokens.test.ts) */
+  --bg-light: oklch(0.972 0.008 258);
   --surface-light: oklch(1 0 0);
   --surface-raised-light: oklch(1 0 0);
-  --surface-sunken-light: oklch(0.962 0.003 260);
-  --border-light: oklch(0.9 0.006 260);
-  --border-strong-light: oklch(0.62 0.01 260);
-  --text-primary-light: oklch(0.21 0.01 260);
-  --text-secondary-light: oklch(0.43 0.012 260);
-  --text-tertiary-light: oklch(0.5 0.01 260);
+  --surface-sunken-light: oklch(0.955 0.008 260);
+  --border-light: oklch(0.89 0.012 260);
+  --border-strong-light: oklch(0.62 0.014 260);
+  --text-primary-light: oklch(0.2 0.014 264);
+  --text-secondary-light: oklch(0.42 0.014 262);
+  --text-tertiary-light: oklch(0.49 0.012 260);
   --primary-light: oklch(0.5 0.19 265);
   --primary-fg-light: oklch(0.99 0 0);
   --primary-soft-light: oklch(0.945 0.03 265);
@@ -38,34 +38,72 @@
   --info-fg-light: oklch(0.99 0 0);
   --info-soft-light: oklch(0.945 0.028 230);
 
-  /* Dark raw palette */
-  --bg-dark: oklch(0.155 0.006 260);
-  --surface-dark: oklch(0.205 0.008 260);
-  --surface-raised-dark: oklch(0.245 0.01 260);
-  --surface-sunken-dark: oklch(0.13 0.005 260);
-  --border-dark: oklch(0.3 0.01 260);
-  --border-strong-dark: oklch(0.52 0.012 260);
-  --text-primary-dark: oklch(0.96 0.004 260);
-  --text-secondary-dark: oklch(0.78 0.01 260);
-  --text-tertiary-dark: oklch(0.68 0.01 260);
-  --primary-dark: oklch(0.7 0.15 265);
-  --primary-fg-dark: oklch(0.16 0.02 265);
-  --primary-soft-dark: oklch(0.28 0.06 265);
-  --accent-ai-dark: oklch(0.73 0.15 300);
-  --accent-ai-fg-dark: oklch(0.16 0.02 300);
-  --accent-ai-soft-dark: oklch(0.28 0.06 300);
-  --success-dark: oklch(0.73 0.14 152);
-  --success-fg-dark: oklch(0.16 0.02 152);
-  --success-soft-dark: oklch(0.27 0.05 152);
+  /* Dark raw palette — deep cosmic obsidian-indigo matching ORBIT Glassmorphism */
+  --bg-dark: oklch(0.12 0.022 268);
+  --surface-dark: oklch(0.175 0.022 268);
+  --surface-raised-dark: oklch(0.22 0.024 268);
+  --surface-sunken-dark: oklch(0.105 0.02 268);
+  --border-dark: oklch(0.31 0.022 268);
+  --border-strong-dark: oklch(0.52 0.024 268);
+  --text-primary-dark: oklch(0.965 0.005 260);
+  --text-secondary-dark: oklch(0.79 0.012 262);
+  --text-tertiary-dark: oklch(0.68 0.014 262);
+  --primary-dark: oklch(0.7 0.16 265);
+  --primary-fg-dark: oklch(0.14 0.02 265);
+  --primary-soft-dark: oklch(0.27 0.07 265);
+  --accent-ai-dark: oklch(0.73 0.16 300);
+  --accent-ai-fg-dark: oklch(0.14 0.02 300);
+  --accent-ai-soft-dark: oklch(0.27 0.07 300);
+  --success-dark: oklch(0.74 0.14 155);
+  --success-fg-dark: oklch(0.14 0.02 155);
+  --success-soft-dark: oklch(0.26 0.055 155);
   --warning-dark: oklch(0.78 0.13 75);
-  --warning-fg-dark: oklch(0.17 0.02 75);
-  --warning-soft-dark: oklch(0.28 0.05 75);
-  --danger-dark: oklch(0.72 0.16 25);
-  --danger-fg-dark: oklch(0.16 0.02 25);
-  --danger-soft-dark: oklch(0.28 0.06 25);
-  --info-dark: oklch(0.73 0.12 230);
-  --info-fg-dark: oklch(0.16 0.02 230);
-  --info-soft-dark: oklch(0.27 0.05 230);
+  --warning-fg-dark: oklch(0.16 0.02 75);
+  --warning-soft-dark: oklch(0.27 0.05 75);
+  --danger-dark: oklch(0.72 0.16 20);
+  --danger-fg-dark: oklch(0.15 0.02 20);
+  --danger-soft-dark: oklch(0.27 0.065 20);
+  --info-dark: oklch(0.74 0.13 230);
+  --info-fg-dark: oklch(0.15 0.02 230);
+  --info-soft-dark: oklch(0.26 0.055 230);
+
+  /* Light Glassmorphism tokens */
+  --glass-bg-light: rgb(255 255 255 / 0.72);
+  --glass-bg-strong-light: rgb(255 255 255 / 0.86);
+  --glass-bg-subtle-light: rgb(241 245 255 / 0.62);
+  --glass-border-light: rgb(148 163 184 / 0.3);
+  --glass-border-hover-light: rgb(99 102 241 / 0.45);
+  --glass-rim-light: inset 0 1px 0 0 rgb(255 255 255 / 0.92), inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  --glass-shadow-light: 0 12px 32px -12px rgb(30 41 59 / 0.11), 0 2px 6px rgb(30 41 59 / 0.05);
+  --glass-shadow-hover-light: 0 18px 40px -12px rgb(79 70 229 / 0.18), 0 4px 12px rgb(30 41 59 / 0.07);
+  --glass-sidebar-bg-light: rgb(255 255 255 / 0.66);
+  --glass-topbar-bg-light: rgb(255 255 255 / 0.68);
+  --glass-nav-active-bg-light: linear-gradient(135deg, rgb(79 70 229 / 0.16), rgb(139 92 246 / 0.18));
+  --glass-nav-active-border-light: rgb(99 102 241 / 0.36);
+  --glass-nav-active-shadow-light: 0 6px 18px -6px rgb(79 70 229 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  --glass-kpi-blue-light: linear-gradient(145deg, rgb(255 255 255 / 0.82), rgb(219 234 254 / 0.62));
+  --glass-kpi-emerald-light: linear-gradient(145deg, rgb(255 255 255 / 0.82), rgb(209 250 229 / 0.58));
+  --glass-kpi-rose-light: linear-gradient(145deg, rgb(255 255 255 / 0.82), rgb(252 231 243 / 0.62));
+  --glass-kpi-violet-light: linear-gradient(145deg, rgb(255 255 255 / 0.82), rgb(237 233 254 / 0.65));
+
+  /* Dark Glassmorphism tokens (Cosmic Frosted Glass — Reference Image 4) */
+  --glass-bg-dark: rgb(19 26 48 / 0.58);
+  --glass-bg-strong-dark: rgb(24 33 60 / 0.76);
+  --glass-bg-subtle-dark: rgb(255 255 255 / 0.055);
+  --glass-border-dark: rgb(199 210 254 / 0.16);
+  --glass-border-hover-dark: rgb(165 180 252 / 0.38);
+  --glass-rim-dark: inset 0 1px 0 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.03);
+  --glass-shadow-dark: 0 14px 38px -10px rgb(2 6 23 / 0.65), 0 2px 10px rgb(2 6 23 / 0.4);
+  --glass-shadow-hover-dark: 0 20px 48px -12px rgb(37 99 235 / 0.28), 0 4px 16px rgb(2 6 23 / 0.5);
+  --glass-sidebar-bg-dark: rgb(15 21 40 / 0.68);
+  --glass-topbar-bg-dark: rgb(14 20 38 / 0.56);
+  --glass-nav-active-bg-dark: linear-gradient(135deg, rgb(79 124 255 / 0.52), rgb(139 92 246 / 0.56));
+  --glass-nav-active-border-dark: rgb(165 180 252 / 0.45);
+  --glass-nav-active-shadow-dark: 0 8px 24px -6px rgb(99 102 241 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.32);
+  --glass-kpi-blue-dark: linear-gradient(145deg, rgb(25 38 74 / 0.64), rgb(37 99 235 / 0.24));
+  --glass-kpi-emerald-dark: linear-gradient(145deg, rgb(18 42 52 / 0.64), rgb(16 185 129 / 0.2));
+  --glass-kpi-rose-dark: linear-gradient(145deg, rgb(44 26 54 / 0.64), rgb(219 39 119 / 0.22));
+  --glass-kpi-violet-dark: linear-gradient(145deg, rgb(32 28 66 / 0.64), rgb(139 92 246 / 0.26));
 
   /* Semantic tokens (light fallback -> light-dark() progressive enhancement) */
   --background: var(--bg-light);
@@ -96,6 +134,25 @@
   --info-foreground: var(--info-fg-light);
   --info-soft: var(--info-soft-light);
 
+  /* Active Glass semantic aliases (light default) */
+  --glass-bg: var(--glass-bg-light);
+  --glass-bg-strong: var(--glass-bg-strong-light);
+  --glass-bg-subtle: var(--glass-bg-subtle-light);
+  --glass-border: var(--glass-border-light);
+  --glass-border-hover: var(--glass-border-hover-light);
+  --glass-rim: var(--glass-rim-light);
+  --glass-shadow: var(--glass-shadow-light);
+  --glass-shadow-hover: var(--glass-shadow-hover-light);
+  --glass-sidebar-bg: var(--glass-sidebar-bg-light);
+  --glass-topbar-bg: var(--glass-topbar-bg-light);
+  --glass-nav-active-bg: var(--glass-nav-active-bg-light);
+  --glass-nav-active-border: var(--glass-nav-active-border-light);
+  --glass-nav-active-shadow: var(--glass-nav-active-shadow-light);
+  --glass-kpi-blue: var(--glass-kpi-blue-light);
+  --glass-kpi-emerald: var(--glass-kpi-emerald-light);
+  --glass-kpi-rose: var(--glass-kpi-rose-light);
+  --glass-kpi-violet: var(--glass-kpi-violet-light);
+
   --money-income: var(--success);
   --money-expense: var(--text-primary);
 
@@ -113,27 +170,61 @@
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-2: 0 2px 8px rgb(0 0 0 / 0.06);
   --shadow-3: 0 8px 24px rgb(0 0 0 / 0.1);
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 320ms;
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 340ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
 
   accent-color: var(--primary);
 }
 
-/* Sync root color-scheme to <meta name="color-scheme"> override (Modern Web Guidance) */
+/* Sync root color-scheme to <meta name="color-scheme"> override */
 :root:has(> head > meta[name="color-scheme"][content="dark"]),
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --glass-bg: var(--glass-bg-dark);
+  --glass-bg-strong: var(--glass-bg-strong-dark);
+  --glass-bg-subtle: var(--glass-bg-subtle-dark);
+  --glass-border: var(--glass-border-dark);
+  --glass-border-hover: var(--glass-border-hover-dark);
+  --glass-rim: var(--glass-rim-dark);
+  --glass-shadow: var(--glass-shadow-dark);
+  --glass-shadow-hover: var(--glass-shadow-hover-dark);
+  --glass-sidebar-bg: var(--glass-sidebar-bg-dark);
+  --glass-topbar-bg: var(--glass-topbar-bg-dark);
+  --glass-nav-active-bg: var(--glass-nav-active-bg-dark);
+  --glass-nav-active-border: var(--glass-nav-active-border-dark);
+  --glass-nav-active-shadow: var(--glass-nav-active-shadow-dark);
+  --glass-kpi-blue: var(--glass-kpi-blue-dark);
+  --glass-kpi-emerald: var(--glass-kpi-emerald-dark);
+  --glass-kpi-rose: var(--glass-kpi-rose-dark);
+  --glass-kpi-violet: var(--glass-kpi-violet-dark);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]),
 :root[data-theme="light"] {
   color-scheme: light;
+  --glass-bg: var(--glass-bg-light);
+  --glass-bg-strong: var(--glass-bg-strong-light);
+  --glass-bg-subtle: var(--glass-bg-subtle-light);
+  --glass-border: var(--glass-border-light);
+  --glass-border-hover: var(--glass-border-hover-light);
+  --glass-rim: var(--glass-rim-light);
+  --glass-shadow: var(--glass-shadow-light);
+  --glass-shadow-hover: var(--glass-shadow-hover-light);
+  --glass-sidebar-bg: var(--glass-sidebar-bg-light);
+  --glass-topbar-bg: var(--glass-topbar-bg-light);
+  --glass-nav-active-bg: var(--glass-nav-active-bg-light);
+  --glass-nav-active-border: var(--glass-nav-active-border-light);
+  --glass-nav-active-shadow: var(--glass-nav-active-shadow-light);
+  --glass-kpi-blue: var(--glass-kpi-blue-light);
+  --glass-kpi-emerald: var(--glass-kpi-emerald-light);
+  --glass-kpi-rose: var(--glass-kpi-rose-light);
+  --glass-kpi-violet: var(--glass-kpi-violet-light);
 }
 
-/* Fallback for older browsers without light-dark() */
+/* System dark preference (when data-theme is unset / system) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --background: var(--bg-dark);
@@ -163,6 +254,23 @@
     --info: var(--info-dark);
     --info-foreground: var(--info-fg-dark);
     --info-soft: var(--info-soft-dark);
+    --glass-bg: var(--glass-bg-dark);
+    --glass-bg-strong: var(--glass-bg-strong-dark);
+    --glass-bg-subtle: var(--glass-bg-subtle-dark);
+    --glass-border: var(--glass-border-dark);
+    --glass-border-hover: var(--glass-border-hover-dark);
+    --glass-rim: var(--glass-rim-dark);
+    --glass-shadow: var(--glass-shadow-dark);
+    --glass-shadow-hover: var(--glass-shadow-hover-dark);
+    --glass-sidebar-bg: var(--glass-sidebar-bg-dark);
+    --glass-topbar-bg: var(--glass-topbar-bg-dark);
+    --glass-nav-active-bg: var(--glass-nav-active-bg-dark);
+    --glass-nav-active-border: var(--glass-nav-active-border-dark);
+    --glass-nav-active-shadow: var(--glass-nav-active-shadow-dark);
+    --glass-kpi-blue: var(--glass-kpi-blue-dark);
+    --glass-kpi-emerald: var(--glass-kpi-emerald-dark);
+    --glass-kpi-rose: var(--glass-kpi-rose-dark);
+    --glass-kpi-violet: var(--glass-kpi-violet-dark);
   }
 }
 
@@ -245,13 +353,110 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Reusable ORBIT Glassmorphism Surfaces (Dark + Light adaptive) */
+.orbit-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  transition:
+    border-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.orbit-glass-hover:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-rim), var(--glass-shadow-hover);
+}
+
+.orbit-glass-kpi-blue {
+  background: var(--glass-kpi-blue);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.orbit-glass-kpi-emerald {
+  background: var(--glass-kpi-emerald);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.orbit-glass-kpi-rose {
+  background: var(--glass-kpi-rose);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.orbit-glass-kpi-violet {
+  background: var(--glass-kpi-violet);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.orbit-glass-sidebar {
+  background: var(--glass-sidebar-bg);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+.orbit-glass-topbar {
+  background: var(--glass-topbar-bg);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+
+.orbit-nav-active {
+  background: var(--glass-nav-active-bg);
+  border: 1px solid var(--glass-nav-active-border);
+  box-shadow: var(--glass-nav-active-shadow);
+}
+
+/* Cosmic ambient canvas behind glassmorphism workspace (light & dark tuned) */
+.orbit-ambient-canvas {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(62% 52% at 88% 8%, rgb(99 102 241 / 0.16), transparent 68%),
+    radial-gradient(48% 46% at 10% 42%, rgb(139 92 246 / 0.12), transparent 72%),
+    radial-gradient(50% 44% at 82% 88%, rgb(56 189 248 / 0.1), transparent 70%);
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] .orbit-ambient-canvas {
+  background-image:
+    radial-gradient(58% 52% at 86% 6%, rgb(59 130 246 / 0.3), transparent 66%),
+    radial-gradient(48% 44% at 8% 48%, rgb(139 92 246 / 0.24), transparent 70%),
+    radial-gradient(52% 46% at 78% 88%, rgb(99 102 241 / 0.22), transparent 68%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .orbit-ambient-canvas {
+    background-image:
+      radial-gradient(58% 52% at 86% 6%, rgb(59 130 246 / 0.3), transparent 66%),
+      radial-gradient(48% 44% at 8% 48%, rgb(139 92 246 / 0.24), transparent 70%),
+      radial-gradient(52% 46% at 78% 88%, rgb(99 102 241 / 0.22), transparent 68%);
+  }
+}
+
 /* Accessible high-contrast focus ring (WCAG 2.2 2.4.7 & 2.4.11) */
 :where(a:any-link, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* Canonical visually-hidden utility (Modern Web Guidance) */
+/* Canonical visually-hidden utility */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -282,14 +487,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Native <dialog> modal scroll containment (Modern Web Guidance) */
+/* Native <dialog> modal scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(2px);
+  background: rgb(4 8 22 / 0.52);
+  backdrop-filter: blur(6px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -314,6 +519,18 @@ dialog::backdrop {
 
 /* High contrast / Forced Colors Mode resilience */
 @media (forced-colors: active) {
+  .orbit-glass,
+  .orbit-glass-kpi-blue,
+  .orbit-glass-kpi-emerald,
+  .orbit-glass-kpi-rose,
+  .orbit-glass-kpi-violet,
+  .orbit-glass-sidebar,
+  .orbit-glass-topbar {
+    backdrop-filter: none;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+
   :where(a:any-link, button, input, select, textarea):focus-visible {
     outline: 3px solid Highlight;
   }

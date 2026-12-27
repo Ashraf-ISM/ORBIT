@@ -926,6 +926,27 @@ export async function getFinancePeriodSummary(
   }));
 }
 
+export interface MonthlyCashflowTrendItem {
+  monthStart: string;
+  currency: string;
+  income: DecimalString;
+  expense: DecimalString;
+  netCashflow: DecimalString;
+}
+
+export async function getFinanceMonthlyTrend(months = 6): Promise<MonthlyCashflowTrendItem[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc('finance_monthly_trend', { p_months: months });
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    monthStart: r.month_start,
+    currency: r.currency.trim(),
+    income: toDecimalString(r.income),
+    expense: toDecimalString(r.expense),
+    netCashflow: toDecimalString(r.net_cashflow),
+  }));
+}
+
 export async function getFinanceOverview(todayLocal: string) {
   const [yearStr, monthStr] = todayLocal.split('-');
   const year = Number(yearStr ?? 2026);
