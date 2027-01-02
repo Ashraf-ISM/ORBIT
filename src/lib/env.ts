@@ -26,6 +26,7 @@ const serverEnvSchema = publicEnvSchema.extend({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().or(z.literal('')),
   STRIPE_SECRET_KEY: z.string().optional().or(z.literal('')),
   STRIPE_WEBHOOK_SECRET: z.string().optional().or(z.literal('')),
+  ORBIT_ADMIN_EMAILS: z.string().optional().or(z.literal('')),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

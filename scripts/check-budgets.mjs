@@ -24,6 +24,7 @@ const FORBIDDEN_BUNDLE_PATTERNS = [
   { name: 'STRIPE_WEBHOOK_SECRET env reference', regex: /\bSTRIPE_WEBHOOK_SECRET\b/ },
   { name: 'ACCOUNT_DELETION_HMAC_KEY env reference', regex: /\bACCOUNT_DELETION_HMAC_KEY\b/ },
   { name: 'CRON_SECRET env reference', regex: /\bCRON_SECRET\b/ },
+  { name: 'ORBIT_ADMIN_EMAILS env reference', regex: /\bORBIT_ADMIN_EMAILS\b/ },
   { name: 'Admin client symbol', regex: /\bcreateSupabaseAdminClient\b/ },
   { name: 'OpenAI live key prefix', regex: /\bsk-proj-[A-Za-z0-9_-]{12,}/ },
   { name: 'Stripe live key prefix', regex: /\bsk_live_[A-Za-z0-9]{12,}/ },

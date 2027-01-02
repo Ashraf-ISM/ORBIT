@@ -35,6 +35,7 @@ export interface Entitlements {
 export interface SubscriptionSnapshot {
   planId: PlanId;
   status: SubscriptionStatus;
+  provider?: 'razorpay' | 'stripe' | 'manual';
   currentPeriodEnd: Date | null;
   cancelAtPeriodEnd: boolean;
 }
@@ -49,6 +50,13 @@ export function resolveEffectivePlan(
   if (!sub) return { planId: 'free', status: 'active' };
 
   if (sub.status === 'active' || sub.status === 'trialing') {
+    if (
+      sub.provider === 'manual' &&
+      sub.currentPeriodEnd !== null &&
+      now.getTime() > sub.currentPeriodEnd.getTime()
+    ) {
+      return { planId: 'free', status: 'active' };
+    }
     return { planId: sub.planId, status: sub.status };
   }
 

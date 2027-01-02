@@ -67,12 +67,23 @@ export async function startCheckoutService(params: {
   // Check current user's active/pending subscription under RLS
   const { data: existingSubs } = await supabase
     .from('subscriptions')
-    .select('id, plan_id, status, price_id, cancel_at_period_end, provider_subscription_id')
+    .select('id, plan_id, status, provider, price_id, current_period_end, cancel_at_period_end, provider_subscription_id')
     .in('status', ['pending', 'trialing', 'active', 'past_due', 'cancelled'])
     .order('created_at', { ascending: false })
     .limit(5);
 
   const activeSub = existingSubs?.[0] ?? null;
+  if (
+    activeSub &&
+    activeSub.provider === 'manual' &&
+    ['active', 'trialing'].includes(activeSub.status) &&
+    (!activeSub.current_period_end || new Date(activeSub.current_period_end).getTime() > Date.now())
+  ) {
+    throw new OrbitError(
+      'CONFLICT',
+      `Your account already has complimentary ${activeSub.plan_id.toUpperCase()} access — no payment is needed. Contact the workspace administrator if you need a plan adjustment.`,
+    );
+  }
   let activeInterval: 'month' | 'year' | null = null;
   if (activeSub?.price_id) {
     const { data: activePrice } = await supabase
@@ -185,6 +196,13 @@ export async function cancelSubscriptionService(params: {
 
   if (!['active', 'trialing', 'past_due', 'pending'].includes(sub.status)) {
     throw new OrbitError('CONFLICT', 'This subscription is already cancelled or expired.');
+  }
+
+  if (sub.provider === 'manual') {
+    throw new OrbitError(
+      'CONFLICT',
+      'Complimentary plans have no recurring charges and are managed by the workspace administrator.',
+    );
   }
 
   if (sub.provider === 'razorpay' && sub.provider_subscription_id && getBillingProvider().isConfigured()) {

@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Crown,
   ExternalLink,
+  Gift,
   Receipt,
   RefreshCw,
   ShieldCheck,
@@ -60,6 +62,7 @@ function loadRazorpayCheckoutScript(): Promise<boolean> {
 export interface BillingSettingsClientProps {
   userEmail: string;
   userName: string;
+  isOwnerAdmin?: boolean;
   razorpayConfigured: boolean;
   effectivePlanId: PlanId;
   effectiveStatus: SubscriptionStatus;
@@ -204,8 +207,15 @@ export function BillingSettingsClient(props: BillingSettingsClientProps) {
   };
 
   const sub = props.currentSubscription;
+  const isComplimentaryActive =
+    sub !== null &&
+    sub.provider === 'manual' &&
+    props.effectivePlanId !== 'free' &&
+    ['active', 'trialing'].includes(sub.status);
   const canCancel =
-    sub !== null && ['active', 'trialing', 'past_due', 'pending'].includes(sub.status);
+    sub !== null &&
+    sub.provider !== 'manual' &&
+    ['active', 'trialing', 'past_due', 'pending'].includes(sub.status);
   const storageUsedMb = Math.round((props.usage.storageUsedBytes / (1024 * 1024)) * 10) / 10;
   const storageLimitMb =
     props.usage.storageLimitBytes !== null
@@ -262,16 +272,28 @@ export function BillingSettingsClient(props: BillingSettingsClientProps) {
               >
                 {sub?.status === 'pending' && sub.authenticated_at
                   ? 'Mandate authorized · Activating'
-                  : sub?.status ?? props.effectiveStatus}
+                  : isComplimentaryActive
+                    ? 'Complimentary'
+                    : sub?.status ?? props.effectiveStatus}
               </Badge>
             </div>
             <CardDescription className="mt-1">
-              Entitlements are resolved exclusively on the server via verified webhooks — never
-              trusted from client callbacks.
+              {isComplimentaryActive
+                ? 'Complimentary plan access granted directly by the ORBIT administrator — no payment required.'
+                : 'Entitlements are resolved exclusively on the server via verified webhooks — never trusted from client callbacks.'}
             </CardDescription>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {props.isOwnerAdmin ? (
+              <Link
+                href="/settings/admin"
+                className={buttonVariants({ variant: 'primary', size: 'sm' })}
+              >
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                Owner Grants
+              </Link>
+            ) : null}
             <Link href="/pricing" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
               Compare plans
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -324,7 +346,7 @@ export function BillingSettingsClient(props: BillingSettingsClientProps) {
             </div>
           ) : null}
 
-          {sub && sub.status === 'cancelled' && sub.current_period_end ? (
+          {sub && sub.status === 'cancelled' && sub.cancel_at_period_end && sub.current_period_end ? (
             <div className="rounded-[10px] border border-border bg-surface-sunken p-3 text-xs text-text-secondary">
               Cancellation scheduled. You retain full <strong>{PLAN_LABELS[sub.plan_id]}</strong>{' '}
               access until{' '}
@@ -333,7 +355,28 @@ export function BillingSettingsClient(props: BillingSettingsClientProps) {
             </div>
           ) : null}
 
-          {sub && sub.status === 'active' && sub.current_period_end ? (
+          {isComplimentaryActive ? (
+            <div className="flex items-start gap-2.5 rounded-[10px] border border-success/35 bg-success/10 p-3 text-xs text-text-primary">
+              <Gift className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+              <p>
+                Complimentary <strong>{PLAN_LABELS[props.effectivePlanId]}</strong> access is active
+                with no payment or recurring charges ·{' '}
+                {sub.current_period_end ? (
+                  <>
+                    Valid until{' '}
+                    <strong className="text-text-primary">
+                      {sub.current_period_end.slice(0, 10)}
+                    </strong>
+                    .
+                  </>
+                ) : (
+                  <strong className="text-text-primary">Lifetime access.</strong>
+                )}
+              </p>
+            </div>
+          ) : null}
+
+          {sub && sub.provider !== 'manual' && sub.status === 'active' && sub.current_period_end ? (
             <p className="flex items-center gap-2 text-xs text-text-secondary">
               <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
               Active recurring subscription · Next renewal on{' '}
@@ -421,7 +464,7 @@ export function BillingSettingsClient(props: BillingSettingsClientProps) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {!props.razorpayConfigured ? (
+          {!props.razorpayConfigured && !isComplimentaryActive ? (
             <div className="rounded-[10px] border border-warning/40 bg-warning-soft/40 p-3 text-xs text-warning">
               <strong>Paid checkout is not enabled on this environment yet:</strong> payment
               gateway credentials and Razorpay plan IDs have not been activated by the workspace
@@ -460,16 +503,25 @@ export function BillingSettingsClient(props: BillingSettingsClientProps) {
                     <Button
                       type="button"
                       variant={plan.id === 'plus' ? 'primary' : 'secondary'}
-                      disabled={!price || !props.razorpayConfigured || busyPriceId !== null}
+                      disabled={
+                        !price ||
+                        !props.razorpayConfigured ||
+                        isComplimentaryActive ||
+                        busyPriceId !== null
+                      }
                       onClick={() => price && void handleStartCheckout(price.id)}
                     >
                       {busyPriceId === price?.id
                         ? 'Starting checkout…'
-                        : !props.razorpayConfigured
-                          ? 'Configure Razorpay keys first'
-                          : isCurrent
-                            ? `Switch ${plan.name} interval`
-                            : `Upgrade to ${plan.name}`}
+                        : isComplimentaryActive
+                          ? isCurrent || props.effectivePlanId === 'pro'
+                            ? 'Included in complimentary access'
+                            : 'Managed by administrator'
+                          : !props.razorpayConfigured
+                            ? 'Configure Razorpay keys first'
+                            : isCurrent
+                              ? `Switch ${plan.name} interval`
+                              : `Upgrade to ${plan.name}`}
                     </Button>
                   </div>
                 );

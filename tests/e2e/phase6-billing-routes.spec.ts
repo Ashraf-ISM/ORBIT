@@ -21,6 +21,13 @@ test.describe('Phase 6 SaaS Monetization, Pricing & Billing Guards', () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fsettings%2Fbilling/);
   });
 
+  test('redirects unauthenticated /settings/admin to /login with safe next param', async ({
+    page,
+  }) => {
+    await page.goto('/settings/admin');
+    await expect(page).toHaveURL(/\/login\?next=%2Fsettings%2Fadmin/);
+  });
+
   test('rejects unauthenticated GET /api/billing/status with 401', async ({ request }) => {
     const res = await request.get('/api/billing/status');
     expect(res.status()).toBe(401);
