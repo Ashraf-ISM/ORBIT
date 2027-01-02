@@ -17,6 +17,7 @@ const MAX_TOTAL_JS_GZIP_BYTES = 700 * 1024; // 700 KiB gzipped across ALL 73 app
 const FORBIDDEN_BUNDLE_PATTERNS = [
   { name: 'Supabase Secret Key prefix', regex: /\bsb_secret_[A-Za-z0-9_-]{6,}/ },
   { name: 'SUPABASE_SECRET_KEY env reference', regex: /\bSUPABASE_SECRET_KEY\b/ },
+  { name: 'GEMINI_API_KEY env reference', regex: /\bGEMINI_API_KEY\b/ },
   { name: 'OPENAI_API_KEY env reference', regex: /\bOPENAI_API_KEY\b/ },
   { name: 'RAZORPAY_KEY_SECRET env reference', regex: /\bRAZORPAY_KEY_SECRET\b/ },
   { name: 'RAZORPAY_WEBHOOK_SECRET env reference', regex: /\bRAZORPAY_WEBHOOK_SECRET\b/ },
@@ -26,6 +27,7 @@ const FORBIDDEN_BUNDLE_PATTERNS = [
   { name: 'CRON_SECRET env reference', regex: /\bCRON_SECRET\b/ },
   { name: 'ORBIT_ADMIN_EMAILS env reference', regex: /\bORBIT_ADMIN_EMAILS\b/ },
   { name: 'Admin client symbol', regex: /\bcreateSupabaseAdminClient\b/ },
+  { name: 'Google AI API key prefix', regex: /\bAIza[0-9A-Za-z_-]{20,}/ },
   { name: 'OpenAI live key prefix', regex: /\bsk-proj-[A-Za-z0-9_-]{12,}/ },
   { name: 'Stripe live key prefix', regex: /\bsk_live_[A-Za-z0-9]{12,}/ },
   { name: 'Razorpay live key prefix', regex: /\brzp_live_[A-Za-z0-9]{10,}/ },

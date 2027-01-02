@@ -64,6 +64,7 @@ export async function POST(request: Request) {
       conversationId: parsed.data.conversationId ?? null,
       message: parsed.data.message,
       transientHistory: parsed.data.transientHistory,
+      preferredProvider: parsed.data.provider,
     });
 
     return NextResponse.json({ ok: true, data: result }, { status: 200 });

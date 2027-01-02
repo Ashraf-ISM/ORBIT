@@ -37,6 +37,7 @@ export const aiChatRequestSchema = z.object({
   conversationId: uuidSchema.nullable().optional(),
   message: z.string().trim().min(1, 'Enter a message for ORBIT AI.').max(4000),
   transientHistory: z.array(aiChatMessageInputSchema).max(20).optional().default([]),
+  provider: z.enum(['auto', 'gemini', 'openai']).optional(),
 });
 
 export const nlTransactionRequestSchema = z.object({

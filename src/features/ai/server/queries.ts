@@ -1,7 +1,7 @@
 import 'server-only';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getEntitlements, remaining } from '@/lib/entitlements';
-import { isAiProviderConfigured } from '@/lib/ai/provider';
+import { getAiProviderStatus, isAiProviderConfigured } from '@/lib/ai/provider';
 import { getGrantedAiScopes } from '@/features/ai/domain/scopes';
 import type { WorkspaceContext } from '@/lib/auth/session';
 import type { Database } from '@/types/database';
@@ -69,8 +69,11 @@ export async function getAiWorkspaceData(
   const docUsed =
     docLimit !== null && docActionsRemaining !== null ? Math.max(docLimit - docActionsRemaining, 0) : 0;
 
+  const providerStatus = getAiProviderStatus();
+
   return {
     providerConfigured: isAiProviderConfigured(),
+    providerStatus,
     consented: Boolean(ctx.settings.ai_consented_at),
     historyEnabled: ctx.settings.ai_history_enabled,
     grantedScopes: getGrantedAiScopes(ctx.settings),

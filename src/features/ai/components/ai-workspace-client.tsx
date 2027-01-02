@@ -44,6 +44,8 @@ import type {
   AiMessageRow,
   AiProposalRow,
 } from '@/features/ai/server/queries';
+import type { AiProviderPreference } from '@/features/ai/domain/provider-helpers';
+import type { AiProviderStatusSummary } from '@/lib/ai/provider';
 import { cn } from '@/lib/utils/cn';
 
 const STARTER_PROMPTS = [
@@ -59,11 +61,13 @@ interface UiChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  model?: string | null;
   toolSummaries?: Array<{ name: string; summary: string }>;
 }
 
 export interface AiWorkspaceClientProps {
   providerConfigured: boolean;
+  providerStatus: AiProviderStatusSummary;
   consented: boolean;
   historyEnabled: boolean;
   grantedScopes: AiScope[];
@@ -94,6 +98,9 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
   const [conversationId, setConversationId] = React.useState<string | null>(
     props.activeConversationId,
   );
+  const [selectedProvider, setSelectedProvider] = React.useState<AiProviderPreference>(
+    props.providerStatus.defaultPreference,
+  );
   const [messages, setMessages] = React.useState<UiChatMessage[]>(() =>
     props.initialMessages
       .filter((m) => m.role === 'user' || m.role === 'assistant')
@@ -101,6 +108,7 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
         id: m.id,
         role: m.role as 'user' | 'assistant',
         content: m.content,
+        model: m.model,
         toolSummaries: Array.isArray(m.tool_calls)
           ? (m.tool_calls as Array<{ name: string; summary: string }>)
           : undefined,
@@ -156,6 +164,7 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
           conversationId,
           message: content,
           transientHistory: props.historyEnabled ? [] : nextHistory.slice(-20),
+          provider: selectedProvider,
         }),
       });
 
@@ -167,6 +176,7 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
           toolSummaries: Array<{ name: string; summary: string }>;
           proposals: AiProposalRow[];
           remainingMessages: number | null;
+          model?: string;
         };
         error?: { code?: string; message?: string };
       };
@@ -188,6 +198,7 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
           id: nextLocalId('a'),
           role: 'assistant',
           content: json.data!.assistantContent,
+          model: json.data!.model ?? null,
           toolSummaries: json.data!.toolSummaries,
         },
       ]);
@@ -639,6 +650,59 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
             {/* Chat Panel */}
             <Card>
               <CardContent className="space-y-4 p-5">
+                {props.providerStatus.availableProviders.length > 0 ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-border/70 bg-surface-sunken/30 px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
+                        <Sparkles className="h-3.5 w-3.5 text-accent-ai" aria-hidden="true" />
+                        Active model:
+                      </span>
+                      <Badge variant="ai">
+                        {selectedProvider === 'auto'
+                          ? `${props.providerStatus.activeProvider === 'gemini' ? 'Gemini' : 'OpenAI'} · ${props.providerStatus.activeChatModel}`
+                          : (() => {
+                              const found = props.providerStatus.availableProviders.find(
+                                (p) => p.id === selectedProvider,
+                              );
+                              return found
+                                ? `${found.id === 'gemini' ? 'Gemini' : 'OpenAI'} · ${found.chatModel}`
+                                : props.providerStatus.activeChatModel ?? 'Auto';
+                            })()}
+                      </Badge>
+                    </div>
+                    {props.providerStatus.availableProviders.length > 1 ? (
+                      <div
+                        role="group"
+                        aria-label="Choose AI provider"
+                        className="orbit-glass-pill inline-flex rounded-[10px] p-0.5"
+                      >
+                        {(
+                          [
+                            { id: 'auto', label: 'Auto' },
+                            { id: 'gemini', label: 'Gemini' },
+                            { id: 'openai', label: 'OpenAI' },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setSelectedProvider(opt.id)}
+                            aria-pressed={selectedProvider === opt.id}
+                            className={cn(
+                              'cursor-pointer rounded-[8px] px-2.5 py-1 text-[11px] font-medium transition-all',
+                              selectedProvider === opt.id
+                                ? 'orbit-nav-active text-primary dark:text-white'
+                                : 'text-text-secondary hover:text-text-primary',
+                            )}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 {!props.providerConfigured ? (
                   <div className="flex items-start gap-2.5 rounded-[10px] border border-warning/40 bg-warning-soft/50 p-3 text-xs text-warning">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -771,6 +835,11 @@ export function AiWorkspaceClient(props: AiWorkspaceClientProps) {
                       >
                         <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-text-tertiary">
                           <span>{msg.role === 'user' ? 'You' : 'ORBIT AI'}</span>
+                          {msg.role === 'assistant' && msg.model ? (
+                            <span className="font-mono text-[10px] font-normal text-text-tertiary">
+                              {msg.model}
+                            </span>
+                          ) : null}
                         </div>
                         {msg.role === 'assistant' ? (
                           <div className="space-y-2.5">

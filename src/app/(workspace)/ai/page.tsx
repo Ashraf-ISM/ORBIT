@@ -38,6 +38,7 @@ export default async function AiPage({
       <AiWorkspaceClient
         key={data.activeConversationId ?? 'new'}
         providerConfigured={data.providerConfigured}
+        providerStatus={data.providerStatus}
         consented={data.consented}
         historyEnabled={data.historyEnabled}
         grantedScopes={data.grantedScopes}

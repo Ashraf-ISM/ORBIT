@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isSupabaseConfigured } from '@/lib/env';
+import { getAiProviderStatus } from '@/lib/ai/provider';
 import { parseSentryDsn } from '@/lib/monitoring/redaction';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ function isConfiguredSecret(value: string | undefined): boolean {
 
 export function GET() {
   const environment = process.env.NEXT_PUBLIC_APP_ENV ?? 'development';
+  const aiStatus = getAiProviderStatus();
 
   return NextResponse.json(
     {
@@ -24,7 +26,8 @@ export function GET() {
       timestamp: new Date().toISOString(),
       capabilities: {
         supabase: isSupabaseConfigured(),
-        ai: isConfiguredSecret(process.env.OPENAI_API_KEY),
+        ai: aiStatus.configured,
+        aiProviders: aiStatus.availableProviders.map((p) => p.id),
         billing:
           isConfiguredSecret(process.env.RAZORPAY_KEY_ID) &&
           isConfiguredSecret(process.env.RAZORPAY_KEY_SECRET) &&

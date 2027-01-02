@@ -74,6 +74,33 @@ export async function draftNlTransactionService(params: {
       const res = await provider.complete({
         purpose: 'extract',
         responseFormatJson: true,
+        responseJsonSchema: {
+          type: 'object',
+          properties: {
+            type: { type: 'string', enum: ['income', 'expense'] },
+            amount: { type: 'string' },
+            currency: { type: 'string' },
+            date: { type: 'string' },
+            description: { type: 'string' },
+            paymentMethod: {
+              type: ['string', 'null'],
+              enum: [
+                'cash',
+                'upi',
+                'debit_card',
+                'credit_card',
+                'net_banking',
+                'wallet',
+                'cheque',
+                'other',
+                null,
+              ],
+            },
+            accountName: { type: ['string', 'null'] },
+            categoryName: { type: ['string', 'null'] },
+          },
+          required: ['type', 'amount', 'currency', 'date', 'description'],
+        },
         maxOutputTokens: 300,
         temperature: 0,
         messages: [

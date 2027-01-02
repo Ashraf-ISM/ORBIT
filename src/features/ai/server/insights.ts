@@ -51,7 +51,7 @@ export async function generateAiInsightService(params: {
   if (!isAiProviderConfigured()) {
     throw new OrbitError(
       'AI_UNAVAILABLE',
-      'ORBIT AI provider is not configured yet. Add OPENAI_API_KEY to .env.local to generate AI reviews.',
+      'ORBIT AI provider is not configured yet. Add GEMINI_API_KEY or OPENAI_API_KEY to .env.local to generate AI reviews.',
     );
   }
 

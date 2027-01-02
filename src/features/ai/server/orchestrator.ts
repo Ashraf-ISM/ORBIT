@@ -9,6 +9,7 @@ import {
   getAiProvider,
   isAiProviderConfigured,
   type AiChatMessageParam,
+  type AiProviderPreference,
 } from '@/lib/ai/provider';
 import { buildMinimalAiContext } from '@/lib/ai/context';
 import { AI_PROMPT_VERSION, buildChatSystemPrompt } from '@/lib/ai/prompts';
@@ -86,6 +87,7 @@ export async function runOrbitAiChat(params: {
   conversationId?: string | null;
   message: string;
   transientHistory?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  preferredProvider?: AiProviderPreference;
 }): Promise<AiChatTurnResult> {
   const startedAt = Date.now();
   const { ctx } = params;
@@ -125,7 +127,7 @@ export async function runOrbitAiChat(params: {
   if (!isAiProviderConfigured()) {
     throw new OrbitError(
       'AI_UNAVAILABLE',
-      'ORBIT AI provider is not configured yet. Add OPENAI_API_KEY to .env.local (no quota was consumed).',
+      'ORBIT AI provider is not configured yet. Add GEMINI_API_KEY or OPENAI_API_KEY to .env.local (no quota was consumed).',
     );
   }
 
@@ -222,7 +224,8 @@ export async function runOrbitAiChat(params: {
 
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
-  let lastModel = provider.getModelName('chat');
+  let activePreference: AiProviderPreference | undefined = params.preferredProvider;
+  let lastModel = provider.getModelName('chat', activePreference);
   let finalText = '';
   const toolSummaries: Array<{ name: string; summary: string }> = [];
 
@@ -233,11 +236,15 @@ export async function runOrbitAiChat(params: {
         messages,
         tools: providerToolDefs,
         maxOutputTokens: 1500,
+        preferredProvider: activePreference,
       });
 
       totalInputTokens += completion.inputTokens;
       totalOutputTokens += completion.outputTokens;
       lastModel = completion.model;
+      if (completion.provider) {
+        activePreference = completion.provider;
+      }
 
       if (completion.toolCalls.length === 0) {
         finalText = completion.content;
@@ -252,6 +259,7 @@ export async function runOrbitAiChat(params: {
           type: 'function',
           function: { name: tc.name, arguments: tc.argumentsJson },
         })),
+        provider_steps: completion.providerSteps,
       });
 
       for (const tc of completion.toolCalls) {
@@ -260,6 +268,7 @@ export async function runOrbitAiChat(params: {
           messages.push({
             role: 'tool',
             tool_call_id: tc.id,
+            tool_name: tc.name,
             content: JSON.stringify({
               error: `Tool "${tc.name}" is not authorized for the user's current privacy scopes.`,
             }),
@@ -274,6 +283,7 @@ export async function runOrbitAiChat(params: {
           messages.push({
             role: 'tool',
             tool_call_id: tc.id,
+            tool_name: tc.name,
             content: JSON.stringify(result),
           });
         } catch (toolErr) {
@@ -282,6 +292,7 @@ export async function runOrbitAiChat(params: {
           messages.push({
             role: 'tool',
             tool_call_id: tc.id,
+            tool_name: tc.name,
             content: JSON.stringify({ error: errMsg }),
           });
         }
@@ -293,6 +304,7 @@ export async function runOrbitAiChat(params: {
           purpose: 'chat',
           messages,
           maxOutputTokens: 1200,
+          preferredProvider: activePreference,
         });
         totalInputTokens += synth.inputTokens;
         totalOutputTokens += synth.outputTokens;
