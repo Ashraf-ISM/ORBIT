@@ -433,10 +433,10 @@ export function DashboardWorkspaceClient({
                           {ev.allDay
                             ? ' · All day'
                             : ` · ${new Intl.DateTimeFormat(locale || 'en-IN', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                timeZone: timezone,
-                              }).format(new Date(ev.startAt!))}`}
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              timeZone: timezone,
+                            }).format(new Date(ev.startAt!))}`}
                         </p>
                       </div>
                       <Badge variant="default">{ev.allDay ? 'All day' : 'Timed'}</Badge>

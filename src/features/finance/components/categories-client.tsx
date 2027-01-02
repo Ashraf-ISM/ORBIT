@@ -17,7 +17,7 @@ import {
   deleteCategoryAction,
   updateCategoryAction,
 } from '@/features/finance/server/actions';
-import { CHART_COLORS } from '@/features/finance/schemas';
+import { CHART_COLORS } from '@/features/finance/components/finance-labels';
 import { chartColorVar } from '@/features/finance/components/finance-labels';
 import type { CategoryRow } from '@/features/finance/server/queries';
 import type { CashflowKind } from '@/types/database';

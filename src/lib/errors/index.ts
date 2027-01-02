@@ -58,6 +58,13 @@ export function mapDatabaseError(err: unknown): OrbitError {
         'This account is referenced by existing transactions or transfers. Archive it instead of deleting.',
       );
     }
+    if (message.includes('transactions_category_fk')) {
+      return new OrbitError(
+        'VALIDATION',
+        'The selected category does not match the entry type (expense vs income).',
+        { categoryId: ['Pick an expense category for money given, income category for money received.'] },
+      );
+    }
     return new OrbitError('NOT_FOUND', 'The referenced item could not be found.');
   }
   if (code === '23514' || code === '22P02') {
@@ -111,6 +118,23 @@ export function mapDatabaseError(err: unknown): OrbitError {
     }
     if (message.includes('import_batch_already_undone')) {
       return new OrbitError('CONFLICT', 'This import batch has already been undone.');
+    }
+    if (message.includes('people_ledger_kind_not_postable')) {
+      return new OrbitError(
+        'VALIDATION',
+        'Only money given or received can be recorded as an expense or income.',
+        { recordInLedger: ['Loans and repayments are not income or expense.'] },
+      );
+    }
+    if (message.includes('people_ledger_account_required')) {
+      return new OrbitError('VALIDATION', 'Choose the account the money moved from or to.', {
+        accountId: ['Account is required when recording in the ledger.'],
+      });
+    }
+    if (message.includes('people_money_due_after_entry')) {
+      return new OrbitError('VALIDATION', 'Return date cannot be before the entry date.', {
+        dueDate: ['Return date must be on or after the entry date.'],
+      });
     }
     return new OrbitError('VALIDATION', 'Please check the values you entered.');
   }

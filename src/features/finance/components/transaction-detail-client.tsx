@@ -23,7 +23,7 @@ import {
 } from '@/features/vault/server/documents-actions';
 import { formatBytes } from '@/features/vault/domain/files';
 import type { DocumentRow } from '@/features/vault/server/documents-queries';
-import { PAYMENT_METHODS } from '@/features/finance/schemas';
+import { PAYMENT_METHODS } from '@/features/finance/components/finance-labels';
 import {
   PAYMENT_METHOD_LABELS,
   TRANSACTION_SOURCE_LABELS,

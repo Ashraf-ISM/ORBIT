@@ -11,6 +11,8 @@ const PROTECTED_FINANCE_ROUTES = [
   '/finance/categories',
   '/finance/import',
   '/finance/analytics',
+  '/finance/monthly',
+  '/finance/people',
 ] as const;
 
 test.describe('Phase 3 Personal Finance Route & API Guards', () => {

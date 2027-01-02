@@ -7,12 +7,14 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   CalendarClock,
+  CalendarDays,
   CreditCard,
   Landmark,
   PiggyBank,
   Plus,
   TrendingUp,
   Upload,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -151,6 +153,20 @@ export function FinanceOverviewClient({
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             Import (CSV)
+          </Link>
+          <Link
+            href="/finance/people"
+            className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          >
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            Family money
+          </Link>
+          <Link
+            href="/finance/monthly"
+            className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+          >
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            Monthly report
           </Link>
         </div>
 

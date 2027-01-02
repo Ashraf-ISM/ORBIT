@@ -45,6 +45,29 @@ export type PaymentMethod =
 export type RecurrenceFreq = 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type TransactionSource = 'manual' | 'import' | 'recurring' | 'ai';
 
+// 0015 People & Family Money enums
+export type PersonRelationship = 'family' | 'friend' | 'colleague' | 'landlord' | 'other';
+export type PeopleMoneyKind =
+  | 'given'
+  | 'received'
+  | 'lent'
+  | 'borrowed'
+  | 'repaid_to_me'
+  | 'repaid_by_me';
+export type PeopleMoneyPurpose =
+  | 'household'
+  | 'groceries'
+  | 'rent'
+  | 'education'
+  | 'medical'
+  | 'allowance'
+  | 'festival_gift'
+  | 'emergency'
+  | 'travel'
+  | 'business'
+  | 'bills'
+  | 'other';
+
 // Phase 4 Documents, Career & Journal enums
 export type DocumentKind = 'general' | 'resume' | 'certificate' | 'receipt' | 'contract' | 'other';
 export type DocumentStatus = 'pending_upload' | 'ready' | 'failed';
@@ -2065,6 +2088,77 @@ export interface Database {
         };
         Relationships: [];
       };
+      finance_people: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          relationship: PersonRelationship;
+          relation_label: string;
+          notes: string;
+          is_archived: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          relationship?: PersonRelationship;
+          relation_label?: string;
+          notes?: string;
+          is_archived?: boolean;
+        };
+        Update: {
+          name?: string;
+          relationship?: PersonRelationship;
+          relation_label?: string;
+          notes?: string;
+          is_archived?: boolean;
+        };
+        Relationships: [];
+      };
+      people_money_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          person_id: string;
+          kind: PeopleMoneyKind;
+          amount: string;
+          currency: string;
+          entry_date: string;
+          purpose: PeopleMoneyPurpose;
+          description: string;
+          payment_method: PaymentMethod | null;
+          due_date: string | null;
+          account_id: string | null;
+          transaction_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          person_id: string;
+          kind: PeopleMoneyKind;
+          amount: string;
+          currency?: string;
+          entry_date: string;
+          purpose?: PeopleMoneyPurpose;
+          description?: string;
+          payment_method?: PaymentMethod | null;
+          due_date?: string | null;
+          account_id?: string | null;
+          transaction_id?: string | null;
+        };
+        Update: {
+          purpose?: PeopleMoneyPurpose;
+          description?: string;
+          payment_method?: PaymentMethod | null;
+          due_date?: string | null;
+        };
+        Relationships: [];
+      };
       fx_rates: {
         Row: {
           id: string;
@@ -2332,6 +2426,23 @@ export interface Database {
           expense: string;
           net_cashflow: string;
         }>;
+      };
+      create_people_money_entry: {
+        Args: {
+          p_person_id: string;
+          p_kind: PeopleMoneyKind;
+          p_amount: string;
+          p_currency: string;
+          p_entry_date: string;
+          p_purpose?: PeopleMoneyPurpose;
+          p_description?: string;
+          p_payment_method?: PaymentMethod | null;
+          p_due_date?: string | null;
+          p_account_id?: string | null;
+          p_category_id?: string | null;
+          p_record_in_ledger?: boolean;
+        };
+        Returns: string;
       };
       budget_status: {
         Args: {

@@ -21,7 +21,7 @@ import {
   skipDueOccurrenceAction,
   toggleRecurringRuleAction,
 } from '@/features/finance/server/actions';
-import { RECURRENCE_FREQS } from '@/features/finance/schemas';
+import { RECURRENCE_FREQS } from '@/features/finance/components/finance-labels';
 import { RECURRENCE_FREQ_LABELS } from '@/features/finance/components/finance-labels';
 import type { AccountWithBalance, CategoryRow } from '@/features/finance/server/queries';
 import type { CashflowKind, PaymentMethod, RecurrenceFreq } from '@/types/database';

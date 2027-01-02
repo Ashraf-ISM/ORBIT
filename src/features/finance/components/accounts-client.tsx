@@ -14,13 +14,17 @@ import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MoneyText } from '@/components/shared/money-text';
 import { EmptyState } from '@/components/shared/empty-state';
+import { FieldError } from '@/components/shared/field-error';
 import {
   archiveAccountAction,
   createAccountAction,
   deleteAccountAction,
 } from '@/features/finance/server/actions';
-import { ACCOUNT_TYPES, COMMON_CURRENCIES } from '@/features/finance/schemas';
-import { ACCOUNT_TYPE_LABELS } from '@/features/finance/components/finance-labels';
+import {
+  ACCOUNT_TYPE_LABELS,
+  ACCOUNT_TYPE_LIST,
+  COMMON_CURRENCY_LIST,
+} from '@/features/finance/components/finance-labels';
 import { computeCreditCardDisplay } from '@/features/finance/domain/calculations';
 import type { AccountWithBalance } from '@/features/finance/server/queries';
 import type { AccountType } from '@/types/database';
@@ -48,6 +52,12 @@ export function AccountsClient({
   const [institution, setInstitution] = React.useState('');
   const [creditLimit, setCreditLimit] = React.useState('');
   const [saving, setSaving] = React.useState(false);
+  const [fieldErrors, setFieldErrors] = React.useState<Record<string, string[]>>({});
+
+  const errProps = (field: string) =>
+    fieldErrors[field]
+      ? { 'aria-invalid': true as const, 'aria-describedby': `acc-err-${field}` }
+      : {};
 
   const [deleteTarget, setDeleteTarget] = React.useState<AccountWithBalance | null>(null);
   const [deleting, setDeleting] = React.useState(false);
@@ -59,18 +69,21 @@ export function AccountsClient({
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setFieldErrors({});
     const res = await createAccountAction({
       name,
       type,
       currency,
-      openingBalance,
+      openingBalance: openingBalance.trim().replace(/,/g, '') || '0',
       openingBalanceDate,
       institution: institution.trim() || null,
-      creditLimit: type === 'credit_card' && creditLimit.trim() ? creditLimit.trim() : null,
+      creditLimit:
+        type === 'credit_card' && creditLimit.trim() ? creditLimit.trim().replace(/,/g, '') : null,
     });
     setSaving(false);
 
     if (!res.ok) {
+      setFieldErrors(res.error.fieldErrors ?? {});
       toast.error(res.error.message);
       return;
     }
@@ -164,7 +177,9 @@ export function AccountsClient({
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. HDFC Savings, Cash Wallet, ICICI Coral"
                   required
+                  {...errProps('name')}
                 />
+                <FieldError id="acc-err-name" messages={fieldErrors.name} />
               </div>
 
               <div className="space-y-1.5">
@@ -176,7 +191,7 @@ export function AccountsClient({
                   value={type}
                   onChange={(e) => setType(e.target.value as AccountType)}
                 >
-                  {ACCOUNT_TYPES.map((t) => (
+                  {ACCOUNT_TYPE_LIST.map((t) => (
                     <option key={t} value={t}>
                       {ACCOUNT_TYPE_LABELS[t]}
                     </option>
@@ -193,7 +208,7 @@ export function AccountsClient({
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                 >
-                  {COMMON_CURRENCIES.map((c) => (
+                  {COMMON_CURRENCY_LIST.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -208,7 +223,9 @@ export function AccountsClient({
                   value={institution}
                   onChange={(e) => setInstitution(e.target.value)}
                   placeholder="e.g. HDFC Bank, SBI, Wise"
+                  {...errProps('institution')}
                 />
+                <FieldError id="acc-err-institution" messages={fieldErrors.institution} />
               </div>
 
               <div className="space-y-1.5">
@@ -222,7 +239,9 @@ export function AccountsClient({
                   onChange={(e) => setOpeningBalance(e.target.value)}
                   placeholder="0.00"
                   required
+                  {...errProps('openingBalance')}
                 />
+                <FieldError id="acc-err-openingBalance" messages={fieldErrors.openingBalance} />
                 {type === 'credit_card' ? (
                   <p className="text-[0.75rem] text-text-secondary">
                     Enter a negative opening balance (e.g. -5000) if you already have an unpaid statement.
@@ -240,7 +259,9 @@ export function AccountsClient({
                   value={openingBalanceDate}
                   onChange={(e) => setOpeningBalanceDate(e.target.value)}
                   required
+                  {...errProps('openingBalanceDate')}
                 />
+                <FieldError id="acc-err-openingBalanceDate" messages={fieldErrors.openingBalanceDate} />
               </div>
 
               {type === 'credit_card' ? (
@@ -252,6 +273,17 @@ export function AccountsClient({
                     value={creditLimit}
                     onChange={(e) => setCreditLimit(e.target.value)}
                     placeholder="e.g. 150000"
+                    {...errProps('creditLimit')}
+                  />
+                  <FieldError id="acc-err-creditLimit" messages={fieldErrors.creditLimit} />
+                </div>
+              ) : null}
+
+              {fieldErrors._form || fieldErrors.currency || fieldErrors.type ? (
+                <div className="sm:col-span-2">
+                  <FieldError
+                    id="acc-err-form"
+                    messages={fieldErrors._form ?? fieldErrors.currency ?? fieldErrors.type}
                   />
                 </div>
               ) : null}

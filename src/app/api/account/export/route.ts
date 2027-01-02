@@ -82,6 +82,8 @@ export async function POST() {
       certifications,
       interviews,
       journalEntries,
+      financePeople,
+      peopleMoneyEntries,
     ] = await Promise.all([
       supabase.from('finance_accounts').select('*'),
       supabase.from('finance_categories').select('*'),
@@ -112,6 +114,8 @@ export async function POST() {
       supabase.from('certifications').select('*'),
       supabase.from('interview_records').select('*'),
       supabase.from('journal_entries').select('*').order('entry_date', { ascending: false }),
+      supabase.from('finance_people').select('*'),
+      supabase.from('people_money_entries').select('*').order('entry_date', { ascending: false }).limit(20000),
     ]);
 
     const files: ZipInputFile[] = [];
@@ -162,6 +166,8 @@ export async function POST() {
           loans: loans.data ?? [],
           loanPayments: loanPayments.data ?? [],
           recurringRules: recurringRules.data ?? [],
+          people: financePeople.data ?? [],
+          peopleMoneyEntries: peopleMoneyEntries.data ?? [],
         },
         null,
         2,

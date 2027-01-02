@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MoneyText } from '@/components/shared/money-text';
 import { QuickTransactionDialog } from '@/features/finance/components/quick-transaction-dialog';
-import { ACCOUNT_TYPES } from '@/features/finance/schemas';
+import { ACCOUNT_TYPES } from '@/features/finance/components/finance-labels';
 import { ACCOUNT_TYPE_LABELS } from '@/features/finance/components/finance-labels';
 import { computeCreditCardDisplay } from '@/features/finance/domain/calculations';
 import {

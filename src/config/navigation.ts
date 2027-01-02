@@ -145,7 +145,9 @@ export const VAULT_SUB_NAV = [
 
 export const FINANCE_SUB_NAV = [
   { id: 'overview', label: 'Overview', href: '/finance', exact: true },
+  { id: 'monthly', label: 'Monthly Report', href: '/finance/monthly', exact: false },
   { id: 'transactions', label: 'Transactions', href: '/finance/transactions', exact: false },
+  { id: 'people', label: 'People & Family', href: '/finance/people', exact: false },
   { id: 'accounts', label: 'Accounts', href: '/finance/accounts', exact: false },
   { id: 'budgets', label: 'Budgets', href: '/finance/budgets', exact: false },
   { id: 'savings', label: 'Savings', href: '/finance/savings', exact: false },

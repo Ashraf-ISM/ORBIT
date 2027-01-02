@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { MoneyText } from '@/components/shared/money-text';
 import { EmptyState } from '@/components/shared/empty-state';
 import { createSavingsGoalAction } from '@/features/finance/server/actions';
-import { COMMON_CURRENCIES } from '@/features/finance/schemas';
+import { COMMON_CURRENCIES } from '@/features/finance/components/finance-labels';
 import type {
   AccountWithBalance,
   SavingsGoalStatusItem,

@@ -13,7 +13,7 @@ import {
   createTransactionAction,
   createTransferAction,
 } from '@/features/finance/server/actions';
-import { PAYMENT_METHODS } from '@/features/finance/schemas';
+import { PAYMENT_METHODS } from '@/features/finance/components/finance-labels';
 import { PAYMENT_METHOD_LABELS } from '@/features/finance/components/finance-labels';
 import type { AccountWithBalance, CategoryRow } from '@/features/finance/server/queries';
 import type { CashflowKind, PaymentMethod } from '@/types/database';

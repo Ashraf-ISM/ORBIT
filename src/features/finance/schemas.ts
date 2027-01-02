@@ -537,3 +537,114 @@ export const commitCsvImportSchema = z.object({
 export const undoImportBatchSchema = z.object({
   batchId: uuidSchema,
 });
+
+// ---------------------------------------------------------------------------
+// People & Family Money (0015)
+// ---------------------------------------------------------------------------
+export const PERSON_RELATIONSHIP_VALUES = [
+  'family',
+  'friend',
+  'colleague',
+  'landlord',
+  'other',
+] as const;
+
+export const PEOPLE_MONEY_KIND_VALUES = [
+  'given',
+  'received',
+  'lent',
+  'borrowed',
+  'repaid_to_me',
+  'repaid_by_me',
+] as const;
+
+export const PEOPLE_MONEY_PURPOSE_VALUES = [
+  'household',
+  'groceries',
+  'rent',
+  'education',
+  'medical',
+  'allowance',
+  'festival_gift',
+  'emergency',
+  'travel',
+  'business',
+  'bills',
+  'other',
+] as const;
+
+export const createPersonSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required.').max(80, 'Keep the name under 80 characters.'),
+  relationship: z.enum(PERSON_RELATIONSHIP_VALUES).default('family'),
+  relationLabel: z.string().trim().max(40, 'Keep the label under 40 characters.').default(''),
+  notes: z.string().trim().max(500).default(''),
+});
+
+export const updatePersonSchema = createPersonSchema.extend({
+  id: uuidSchema,
+  isArchived: z.boolean().default(false),
+});
+
+export const deletePersonSchema = z.object({
+  id: uuidSchema,
+});
+
+export const createPeopleMoneyEntrySchema = z
+  .object({
+    personId: uuidSchema,
+    kind: z.enum(PEOPLE_MONEY_KIND_VALUES),
+    amount: positiveMoneySchema,
+    currency: currencySchema.default('INR'),
+    entryDate: localDateSchema,
+    purpose: z.enum(PEOPLE_MONEY_PURPOSE_VALUES).default('other'),
+    description: z.string().trim().max(200, 'Keep the note under 200 characters.').default(''),
+    paymentMethod: z.enum(PAYMENT_METHODS).optional().nullable(),
+    dueDate: localDateSchema.optional().nullable(),
+    recordInLedger: z.boolean().default(false),
+    accountId: uuidSchema.optional().nullable(),
+    categoryId: uuidSchema.optional().nullable(),
+  })
+  .superRefine((val, ctx) => {
+    if (!isValidDecimalString(val.amount, { currency: val.currency })) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['amount'],
+        message: `Amount exceeds decimal precision for ${val.currency}.`,
+      });
+    }
+    if (val.dueDate && val.kind !== 'lent' && val.kind !== 'borrowed') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dueDate'],
+        message: 'A return date only applies to money lent or borrowed.',
+      });
+    }
+    if (val.dueDate && val.dueDate < val.entryDate) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dueDate'],
+        message: 'Return date cannot be before the entry date.',
+      });
+    }
+    if (val.recordInLedger) {
+      if (val.kind !== 'given' && val.kind !== 'received') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['recordInLedger'],
+          message: 'Only money given or received can be recorded as expense/income.',
+        });
+      }
+      if (!val.accountId) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['accountId'],
+          message: 'Choose the account the money moved from/to.',
+        });
+      }
+    }
+  });
+
+export const deletePeopleMoneyEntrySchema = z.object({
+  id: uuidSchema,
+  alsoDeleteLedgerTransaction: z.boolean().default(true),
+});

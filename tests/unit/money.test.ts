@@ -51,6 +51,12 @@ describe('lib/money (D-003 & D-007)', () => {
     expect(isValidDecimalString('100', { positiveOnly: true, currency: 'JPY' })).toBe(true);
     expect(isValidDecimalString('100.5', { positiveOnly: true, currency: 'JPY' })).toBe(false);
     expect(isValidDecimalString('10.125', { positiveOnly: true, currency: 'KWD' })).toBe(true);
+    // Regression: storage-normalized 4dp strings must pass currency minor-unit checks
+    expect(isValidDecimalString('5000.0000', { currency: 'INR' })).toBe(true);
+    expect(isValidDecimalString('450.5000', { positiveOnly: true, currency: 'INR' })).toBe(true);
+    expect(isValidDecimalString('-1200.0000', { currency: 'INR' })).toBe(true);
+    expect(isValidDecimalString('100.0000', { positiveOnly: true, currency: 'JPY' })).toBe(true);
+    expect(isValidDecimalString('450.5050', { positiveOnly: true, currency: 'INR' })).toBe(false);
   });
 
   it('uses half-even rounding for normalizeDecimal and validates ISO currency codes', () => {

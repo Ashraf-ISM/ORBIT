@@ -42,9 +42,12 @@ export function isValidDecimalString(value: string, options?: { positiveOnly?: b
   if (options?.positiveOnly && dec.lte(0)) return false;
 
   if (options?.currency) {
+    // Count only SIGNIFICANT fractional digits: storage-normalized NUMERIC(19,4) strings such as
+    // "5000.0000" or "450.5000" are valid INR amounts; "450.5050" (3 significant dp) is not.
     const maxScale = getCurrencyMinorUnits(options.currency);
     const [, frac = ''] = trimmed.split('.');
-    if (frac.length > maxScale) return false;
+    const significantFrac = frac.replace(/0+$/, '');
+    if (significantFrac.length > maxScale) return false;
   }
 
   return true;

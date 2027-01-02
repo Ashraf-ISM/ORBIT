@@ -19,7 +19,7 @@ import {
   createBudgetAction,
   deleteBudgetAction,
 } from '@/features/finance/server/actions';
-import { COMMON_CURRENCIES } from '@/features/finance/schemas';
+import { COMMON_CURRENCIES } from '@/features/finance/components/finance-labels';
 import { resolveAnalyticsPeriod } from '@/features/finance/domain/calculations';
 import type { BudgetWithStatus, CategoryRow } from '@/features/finance/server/queries';
 import { cn } from '@/lib/utils/cn';
